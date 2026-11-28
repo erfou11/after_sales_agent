@@ -1,0 +1,104 @@
+# TODO（红线项：必须你亲手敲通四服务编排与双持久化卷）
+# 环境变量见 .env.example（记得先 cp .env.example .env）
+#
+# 需要编排 4 个服务 + 2 个命名卷：
+#
+# 1. db（MySQL 8.0）
+#    - image: mysql:8.0
+#    - restart: unless-stopped
+#    - ports: "3306:3306"（可选：方便你本地脚本或 DataGrip 直连调试）
+#    - environment: MYSQL_ROOT_PASSWORD / MYSQL_DATABASE / MYSQL_USER / MYSQL_PASSWORD
+#    - volumes: mysql_data:/var/lib/mysql
+#    - healthcheck: mysqladmin ping -h 127.0.0.1 -u root -p${MYSQL_ROOT_PASSWORD}
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}   
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD} 
+    volumes:
+      - mysql_data:/var/lib/mysql 
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10 
+
+#
+# 2. redis（Redis Alpine）
+#    - image: redis:alpine
+#    - restart: unless-stopped
+#    - ports: "6379:6379"（可选）
+#    - healthcheck: redis-cli ping（记得写 interval: 5s，避免默认等 30s！）
+
+  redis:
+    image: redis:alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+# 3. qdrant（向量数据库，阶段 A 左脑 RAG 专用）
+#    - image: qdrant/qdrant:latest
+#    - restart: unless-stopped
+#    - ports: "6333:6333"（HTTP API + Web 面板 http://127.0.0.1:6333/dashboard）
+#    - volumes: qdrant_data:/qdrant/storage
+#    - healthcheck 避坑提示：qdrant 官方镜像没装 curl，用内置 bash 测 6333 端口：
+#      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+#      interval: 5s / timeout: 3s / retries: 10
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10 
+
+# 4. web（FastAPI 主服务）
+#    - build: .
+#    - restart: unless-stopped
+#    - ports: "${WEB_PORT:-8000}:8000"
+#    - env_file: .env
+#    - environment: 显式确认容器内服务名连接串
+#      DATABASE_URL / REDIS_URL / QDRANT_URL
+#    - depends_on: db / redis / qdrant 全部 condition: service_healthy
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    env_file: .env
+    volumes:
+      - ./:/app
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+
+
+# 5. 顶级命名卷 volumes:
+#    - mysql_data:
+#    - qdrant_data:
+volumes:
+  mysql_data:
+  qdrant_data:

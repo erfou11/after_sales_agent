@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+sqlmodel
+pymysql
+cryptography
+redis
+qdrant-client
+pydantic-settings
+openai
+faker
+pytest
+httpx
