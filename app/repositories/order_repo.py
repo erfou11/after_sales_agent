@@ -19,8 +19,8 @@
 #     - 如果 result.rowcount == 0：说明发生并发冲突（version 已被别人 +1），返回 False 由上层拒绝或重试。
 #     ""
 from sqlalchemy import update
-from sqlmodel import Session
-from app.models import OrderStatus,Order
+from sqlmodel import Session,select
+from app.models import OrderStatus,Order,OrderItem
 from datetime import datetime,timezone
 
 
@@ -34,3 +34,21 @@ def update_order_status_optimistic(
     result=session.exec(stmt)
     session.commit()
     return result.rowcount==1
+
+
+
+def get_order_by_no(session:Session,order_no:str)->Order|None:
+    """通过订单编号查订单"""
+    stmt=select(Order).where(Order.order_no==order_no)
+    result=session.exec(stmt)
+    return result.first()
+
+
+
+
+
+def get_order_items_by_order_id(session:Session,order_id:int)->list[OrderItem]:
+    """如果订单号查询商品清单"""
+    stmt=select(OrderItem).where(OrderItem.order_id==order_id)
+    result=session.exec(stmt)
+    return list(result.all())

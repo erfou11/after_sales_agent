@@ -9,6 +9,10 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     llm_model: str = "qwen-plus"
+    embedding_model: str = "text-embedding-v3"
+    embedding_dim: int = 1024
+    rerank_model: str = "gte-rerank-v2"
+    rerank_url: str = "https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

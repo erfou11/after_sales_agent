@@ -63,7 +63,10 @@ class User(SQLModel, table=True):
 #        version(int, default=1  <-- 乐观锁核心字段！),
 #        created_at, updated_at
 #        联合索引：idx_orders_user_status(user_id, status)
+
+
 class Order(SQLModel, table=True):
+    """总订单,只存总账"""
     __tablename__ = "orders"
     __table_args__ = (Index("idx_orders_user_status", "user_id", "status"),)
     id : int | None = Field(primary_key=True, default=None)
@@ -89,6 +92,7 @@ class Order(SQLModel, table=True):
 #        unit_price(Decimal), quantity(int), item_status(str, default="NORMAL")
 
 class OrderItem(SQLModel,table=True):
+    """总账下的具体的一种商品,具体到商品的价格数量状态,通过order_id相同和别的商品组成一个商品清单"""
     __tablename__="order_items"
     id:Optional[int]=Field(primary_key=True,default=None)
     order_id:int=Field(foreign_key="orders.id",index=True)
@@ -105,6 +109,7 @@ class OrderItem(SQLModel,table=True):
 #        status, approver_note(Optional[str]), created_at, updated_at
 #        联合索引：idx_tickets_order_status(order_id, status) + idx_tickets_user_created(user_id, created_at)
 class AfterSaleTicket(SQLModel,table=True):
+    """"""
     __tablename__="after_sale_tickets"
     __table_args__=(Index("idx_tickets_order_status","order_id","status"),
                     Index("idx_tickets_user_create","user_id","created_at"),)
@@ -130,6 +135,7 @@ class AfterSaleTicket(SQLModel,table=True):
 #        tool_calls_json(Text), final_answer(Text), status, total_tokens(int), latency_ms(int), created_at
 #        联合索引：idx_traces_session_created(session_id, created_at)
 class AgentTrace(SQLModel,table=True):
+    """"""
     __tablename__="agent_traces"
     __table_args__=(Index("idx_trace_session_create","session_id","created_at"),)
     
