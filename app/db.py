@@ -16,6 +16,8 @@ def init_db() -> None:
     # 导入 models 以确保表结构已注册到 SQLModel.metadata
     import app.models  # noqa: F401
 
+    import app.sales.models  # noqa: F401
+
     SQLModel.metadata.create_all(engine)
 
 

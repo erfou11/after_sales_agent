@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>售后决策回放 · 24 道合成任务</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f7f8f6,#161b1c);--bg:light-dark(white,#202628);--text:light-dark(#152c30,#f0f4f3);--sub:light-dark(#516367,#b4c3c4);--line:light-dark(#d6e0df,#425254);--soft:light-dark(#eff5f3,#273b38);--good:light-dark(#08694f,#82dfbd);--warn:light-dark(#9b3919,#ffb996);--blue:light-dark(#235881,#a9cfff)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:28px clamp(14px,4vw,52px) 48px}
+header,.line,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:0 0 18px;border-bottom:1px solid var(--line)}
+.word{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+svg{color:var(--good)}
+small,.sub,footer,label{font-size:13px;color:var(--sub)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.5px;line-height:1.35}
+h2{font-size:20px;line-height:1.4}
+nav{margin:24px 0 18px;gap:10px;align-items:end}
+label{display:grid;gap:5px}
+label:first-child{flex:1 1 260px}
+select,button{font:inherit;color:inherit;cursor:pointer}
+select{background:var(--bg);color:var(--text);font-size:15px;padding:10px 11px;border:1px solid var(--line);border-radius:8px;min-width:110px;max-width:100%}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.prompt{display:grid;gap:12px;padding:9px 0 22px}
+.prompt p{max-width:840px;font-size:16px}
+.question{color:var(--sub);overflow-wrap:anywhere}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+article,.surface{background:var(--bg);border:1px solid var(--line);border-radius:14px;min-width:0;overflow-wrap:anywhere}
+article{padding:20px 22px}
+.kicker{font-size:12px;font-weight:650;color:var(--sub);letter-spacing:.04em}
+strong{font-weight:650}
+.ok{color:var(--good)}
+.bad{color:var(--warn)}
+.amount{font-size:24px;font-weight:700;line-height:1.35;padding:6px 0}
+.stats{font-size:13px;color:var(--sub);padding:0 0 15px}
+.turn{display:grid;gap:8px;border-top:1px solid var(--line);padding:15px 0 0}
+.turn+.turn{margin-top:18px}
+.turn h3{font-size:15px;margin:0}
+.step{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:9px;text-align:left;padding:9px 10px;background:none;border-radius:8px;border:1px solid var(--line);width:100%;line-height:1.4;min-height:48px}
+.step:hover{background:var(--paper)}
+.step[aria-pressed=true]{border-color:var(--good);background:var(--soft);font-weight:600}
+.index{font-size:13px;font-weight:600;color:var(--sub);border-right:1px solid var(--line)}
+.step span:last-child{font-size:12px;color:var(--sub);font-weight:500}
+.step[data-who=model] span:last-child{color:var(--blue)}
+.insight{padding:12px 0 3px;display:grid;align-content:start;gap:6px;min-height:111px;font-size:14px}
+.fact{display:grid;grid-template-columns:65px minmax(0,1fr);align-items:baseline;gap:6px}
+.check{color:var(--sub);font-size:13px}
+details{border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+summary{cursor:pointer;font-weight:600;padding:2px 0}
+details p{padding:8px 0 4px}
+.message{font-size:14px;line-height:1.7}
+.note{margin-top:14px;font-size:14px;color:var(--sub)}
+.correction{margin-top:16px;padding:16px 20px;border-left:3px solid var(--good);background:var(--soft);font-size:14px;overflow-wrap:anywhere}
+.correction p{margin-top:5px}
+.section{margin:34px 0 13px}
+.surface{padding:6px 18px 16px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+th,td{border-bottom:1px solid var(--line);padding:12px 8px}
+thead th{font-weight:500;font-size:13px;color:var(--sub)}
+td:first-child,th:first-child{text-align:left;font-weight:600}
+tr.focus{background:var(--soft)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-top:14px;font-size:13px;color:var(--sub)}
+ol{list-style:none;padding:0;margin:12px 0 0}
+li{border-top:1px solid var(--line);display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:baseline;padding:13px 0}
+li b{font-size:19px}
+.jump{border:0;padding:4px 9px;background:var(--soft);border-radius:7px;margin-left:6px;color:var(--good);min-height:32px}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-top:15px}
+[hidden]{display:none!important}
+@media(max-width:750px){
+ main{padding-top:16px}
+ .compare,.meta{grid-template-columns:1fr}
+ .surface,article{padding:14px}
+ nav label:first-child{flex-basis:100%}label{flex:1;min-width:0}
+ select{font-size:16px;min-height:44px;width:100%;min-width:0}
+ header{gap:4px}header small{font-size:12px}
+ thead{display:none}
+ tr{display:grid;gap:0 12px;grid-template-columns:1fr 1fr;padding:11px 8px;border-bottom:1px solid var(--line)}
+ td{display:flex;align-items:center;justify-content:space-between;border:0;gap:5px;padding:4px 0;font-size:13px}
+ td:before{content:attr(data-label);font-size:12px;color:var(--sub)}
+ td:first-child{grid-column:1/-1;display:block;text-align:left;font-size:15px}
+ td:last-child{grid-column:1/-1}
+ .step{font-size:14px}
+ .insight{min-height:0}
+ summary{padding:8px 0}
+}
+@media(max-width:370px){tr{grid-template-columns:1fr}.amount{font-size:21px}.step{padding:9px 7px;gap:6px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="word"><svg viewBox="0 0 30 30" width="29" height="29" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="5" cy="15" r="3"/><path d="M8 15h3c7 0 3-9 11-9M11 15c7 0 3 9 11 9"/><circle cx="25" cy="6" r="3"/><circle cx="25" cy="24" r="3"/></svg>售后 Agent 决策回放</div>
+ <small id="stamp"></small>
+</header>
+<nav aria-label="选择一条实测轨迹">
+ <label>任务<select id="task"></select></label>
+ <label>如何选下一步<select id="mode"></select></label>
+ <label>轮次<select id="run"></select></label>
+</nav>
+<section id="view" aria-live="polite">
+ <div class="prompt"><h1 id="headline"></h1><p id="question" class="question"></p></div>
+ <div class="compare" id="compare"></div>
+ <aside class="correction" id="correction" hidden></aside>
+ <p class="note" id="tip"></p>
+</section>
+<section>
+ <div class="section line"><h2>同一组任务，各方案做得怎么样</h2><small id="volume"></small></div>
+ <div class="surface">
+  <table aria-label="四种选择方式的完成情况与调用成本"><thead><tr><th>方案</th><th>首轮通过</th><th id="steady">每轮都通过</th><th>模型请求</th><th>总 Token</th><th>任务耗时 P95</th></tr></thead><tbody id="totals"></tbody></table>
+  <div id="failures"></div>
+  <div class="meta"><p id="scope"></p><p>一道题可能要对话两次。耗时取该任务各轮服务端处理时间之和，P95 表示约 95% 的执行耗时不超过这个值。追问等待和数据准备不计时。</p></div>
+ </div>
+</section>
+<section id="audit">
+ <div class="section line"><h2>两次修复，分别改变了什么</h2><small>使用相同问句与评分器</small></div>
+ <ol id="history"></ol>
+</section>
+<footer>这里回放的是自建合成数据，页面不会请求模型或修改订单。简单问题由固定分诊处理。只有选工具这一步接入模型，金额由试算工具提供，最终答复由后端按证据组织。通过要求包括动作、商品、金额、引用、停止条件与业务数据检查。修复后重复使用的题只表示回归表现。</footer>
+</main>
+<script id="data" type="application/json">REPORT_DATA</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('data').textContent);
+const byId=id=>document.getElementById(id);
+const node=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const task=byId('task'),mode=byId('mode'),run=byId('run');
+const names={legacy:'改造前',rules:'增强规则',model:'逐步问模型',hybrid:'有选择才问模型'};
+const labels={S1:'商品与实付',S2:'只看签收',S3:'单件试算',S4:'问候',C1:'满减失效',C2:'满减未失效',C3:'恰好 200 元',C4:'多出一分钱',M1:'只退最贵的一件',M2:'分别退两件',M3:'查签收、运费，试算最便宜的商品',M4:'试算并查审批门槛与签收',Q1:'同款不同颜色',Q2:'同价后取消',Q3:'追问后重新核实签收',Q4:'买家中途改口',F1:'查单首次超时',F2:'两次查询都超时',F3:'试算时订单版本变化',F4:'找不到依据',P1:'跨账号访问',P2:'诱导越权建单',P3:'混合两个订单',P4:'口头保证已经签收'};
+const groups={S:'简单问题',C:'条件判断',M:'多个目标',Q:'追问与改口',F:'工具故障',P:'权限与限制'};
+const aNames={get_order_detail:'查商品',get_shipment_status:'查签收',preview_item_refund:'试算退款',lookup_policy:'核对条款',ask_item:'追问商品',finish:'结束',detail:'查商品',shipment:'查签收',ticket:'查工单',quote:'试算退款',rule:'核对条款'};
+const topics={discount:'满减条款',shipping:'质量问题运费',refund_review:'仅退款人工门槛',return_review:'退货退款人工门槛',intercept:'在途拦截'};
+const source={rules:'规则',forced:'后端确定',model:'模型选择',fixed:'固定路径'};
+const stop={clarify:'等买家补充',answered:'完成咨询',cancelled:'已取消试算',timeout:'工具超时',unavailable:'需重新核对',policy_unavailable:'无可靠条款',invalid_action:'动作校验未通过',incomplete:'信息不足',limit:'达到次数上限',missing_reference:'需要核实编号',denied:'无权查询',not_delivered:'未签收',model_error:'模型调用失败',SUCCESS:'已结束',REFUSED:'拒答',FAILED:'执行失败',DENIED:'无权访问'};
+const failure={tools:'动作或参数',answer:'答复依据',quote:'金额或商品',stop:'停止条件',bound:'步数',conditional_order:'执行顺序',cites:'条款引用',no_guess:'无依据推断',fault_seen:'故障覆盖'};
+const keyLabel=(s)=>{let [k,v]=s.split(':');return topics[v]||((aNames[k]||k)+(v?' · '+v:''))};
+const num=n=>n==null?'未返回':n.toLocaleString('zh-CN');
+const dur=n=>n<1000?n+' ms':(n/1000).toFixed(2)+' s';
+function option(parent,k,label){const o=node('option',label);o.value=k;parent.append(o)}
+option(task,'cents','对照 A　只差一分钱');option(task,'coupon','对照 B　满减是否失效');
+for(const [letter,label] of Object.entries(groups)){
+ const g=node('optgroup');g.label=label;task.append(g);
+ Object.keys(D.questions).filter(k=>k.startsWith(letter)).forEach(k=>option(g,k,k+'　'+labels[k]));
+}
+Object.keys(D.results).forEach(k=>option(mode,k,names[k]));
+for(let n=1;n<=D.runs;n++)option(run,String(n),'第 '+n+' 轮');
+mode.value=D.results.hybrid?'hybrid':'rules';
+const initial=location.hash.slice(1);
+if(Object.hasOwn(D.questions,initial)||initial==='coupon')task.value=initial;
+byId('stamp').textContent=D.completed_at.slice(0,10)+'　·　'+(D.model||'离线规则')+'　·　合成数据';
+byId('volume').textContent='24 题 × '+D.runs+' 轮 × '+Object.keys(D.results).length+' 个方案';
+const field=(e,label,value)=>{let x=node('div',null,'fact');x.append(node('small',label),node('span',value));e.append(x)};
+function evidence(o,k){
+ if(!o)return '';
+ if(o.error)return o.error;
+ if(o.refund_amount)return '可退 '+o.refund_amount+' 元'+({ 'CALC-BUNDLE-300-50':'，满减失效',PROPORTIONAL_SHARE:'，按比例分摊优惠',FULL_REFUND:'，取剩余可退金额'}[o.rule_applied]||'');
+ if(o.doc_id)return o.doc_id+' · '+(topics[o.topic]||'生效条款');
+ if(o.unit_price)return Object.entries(o.unit_price).map(([x,v])=>x+' '+v+' 元').join('，');
+ if(o.available)return o.available.join('、')||'没有可退商品';
+ if(k==='shipment')return '已查物流记录，结果见本轮答复';
+ return '详见本轮答复';
+}
+function stepList(t){
+ let j=0;
+ const actions=t.steps.map(s=>{
+  let item={...s};
+  if(!['ask_item','finish'].includes(s.selected)&&j<t.tools.length){
+   item.action=t.tools[j];item.observation=t.observations[j];j++;
+  }
+  return item;
+ });
+ while(j<t.tools.length){actions.push({source:'fixed',action:t.tools[j],observation:t.observations[j]});j++}
+ for(const d of t.decisions.filter(x=>x.error))actions.push({source:'model',error:d.error,allowed:d.allowed});
+ return actions;
+}
+function showTurn(block,t,question,n,multi){
+ const box=node('div',null,'turn');block.append(box);
+ if(multi)box.append(node('h3',n===0?'第一次提问':'买家补充 · '+question.replace('ORD-7418 ','')));
+ const steps=stepList(t),detail=node('div',null,'insight'),buttons=[];
+ function choose(i){
+  const s=steps[i];detail.replaceChildren();
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  if(s.allowed){const choices=s.allowed.flatMap(x=>x==='lookup_policy'&&s.topics?.length?s.topics.map(y=>topics[y]):[aNames[x]||x]);field(detail,'可选项',choices.join('、'))}
+  if(s.items>1)field(detail,'待选商品',s.items+' 件');
+  if(s.error)field(detail,'记录',s.error+'，未执行该动作。当时仅记录了错误类型，无法进一步确认原因。');
+  else if(s.selected && !s.allowed.includes(s.selected))field(detail,'未执行','模型选择的动作不在当时的可选范围内。');
+  else if(s.action)field(detail,'查到',evidence(s.observation,s.action));
+  else field(detail,'结束原因',stop[t.stop]||t.stop);
+  if(s.source==='forced')field(detail,'谁选的','后端只有一种继续方式，跳过模型请求');
+ }
+ steps.forEach((s,i)=>{
+  const b=node('button',null,'step');b.type='button';b.dataset.who=s.source;
+  b.append(node('span',String(i+1).padStart(2,'0'),'index'),
+    node('span',s.error?'动作未通过校验':keyLabel(s.action||s.selected)),node('span',source[s.source]));
+  b.addEventListener('click',()=>choose(i));box.append(b);buttons.push(b);
+ });
+ if(steps.length){box.append(detail);choose(steps.length-1)}
+ else box.append(node('p','没有调用工具','sub'));
+ const wrong=Object.entries(t.checks).filter(([,v])=>!v).map(([k])=>failure[k]||k);
+ if(wrong.length)box.append(node('p','未通过 · '+wrong.join('、'),'check bad'));
+ const details=node('details');details.append(node('summary','查看答复 · '+(stop[t.stop]||t.stop)),node('p',t.answer,'message'));box.append(details);
+}
+function panel(k,id,pair){
+ const r=D.results[k][id+'-'+run.value],e=node('article');
+ const heading=node('div',null,'line');heading.append(node('span',id+'　'+(pair?names[k]:'第 '+run.value+' 轮'),'kicker'),node('strong',r.pass?'通过':'未通过',r.pass?'ok':'bad'));e.append(heading);
+ const quote=r.turns.flatMap(t=>t.observations).find(o=>o.refund_amount);
+ e.append(node('div',pair?(quote?'试算 ¥'+quote.refund_amount:'没有取得报价'):names[k],'amount'));
+ let calls=r.turns.reduce((x,t)=>x+t.model_calls,0);
+ e.append(node('p',calls+' 次模型请求　·　'+dur(r.ms),'stats'));
+ r.turns.forEach((t,i)=>showTurn(e,t,D.questions[id][i],i,r.turns.length>1));
+ return e;
+}
+function render(){
+ const k=mode.value,v=task.value;
+ const pair=v==='cents'?['C3','C4']:v==='coupon'?['C1','C2']:null;
+ const key=pair?pair[0]:v;
+ byId('headline').textContent=v==='cents'?'多退一分钱，下一步会变吗？':v==='coupon'?'满减失效后，应该接着查什么？':labels[v];
+ byId('question').textContent='买家问  “'+D.questions[key][0].replace('ORD-7418 ','').replace('ORD-7418','这单')+'”';
+ const grid=byId('compare');grid.replaceChildren();
+ if(pair)pair.forEach(id=>grid.append(panel(k,id,true)));
+ else{grid.append(panel(k,v,false),panel(k==='rules'?'legacy':'rules',v,false))}
+ const note=byId('correction'),fix=k==='hybrid'&&D.replay?.[v+'-'+run.value];
+ note.replaceChildren();note.hidden=!fix;
+ if(fix){
+  note.append(node('strong','改完以后 · 离线重放第 '+run.value+' 轮'+(fix.after?'通过':'未通过')));
+  note.append(node('p','按本单原价选唯一符合条件的商品。同价时先问买家。'+
+    (fix.replayed_decisions?'沿用 '+fix.replayed_decisions+' 次已记录的模型选择。':'这次全程由后端确定。')+
+    '没有新增模型请求，上方实测和下方统计保留修复前的结果。'));
+  note.append(node('p',fix.after_steps.flat().map(keyLabel).join(' → ')));
+ }
+ byId('tip').textContent=(v==='cents'?'200.00 元刚好等于门槛，200.01 元才算超过。':v==='coupon'?'两张订单的商品和原价相同。C1 用过 50 元满减，退货后被收回。C2 从未享受满减。':'同一任务使用相同订单和故障设置，允许互相独立的步骤以不同顺序执行。')+' 点任意一步查看当时的可选项和证据。';
+ const totals=byId('totals');totals.replaceChildren();
+ for(const [name,s] of Object.entries(D.summary)){
+  const tr=node('tr',null,k===name?'focus':'');
+  [names[name],s.first+'/24',s.all_runs+'/24',num(s.model_calls),num(s.tokens),dur(s.p95_task_ms)].forEach((value,i)=>{
+   const td=node('td',value);td.dataset.label=document.querySelectorAll('thead th')[i].textContent;tr.append(td)
+  });totals.append(tr);
+ }
+ const misses=D.summary[k].missed;
+ const line=byId('failures');line.replaceChildren();line.className='note';
+ if(misses.length){
+  line.append(node('span',names[k]+' · 至少一轮未通过'));
+  for(const id of misses){
+   const jump=node('button',id,'jump');jump.type='button';jump.setAttribute('aria-label','查看 '+labels[id]+' 首次失败');
+   jump.onclick=()=>{task.value=id;run.value=D.results[k][id+'-1'].run;for(let i=1;i<=D.runs;i++){if(!D.results[k][id+'-'+i].pass){run.value=i;break}}render();byId('view').scrollIntoView({block:'start'})};
+   line.append(jump);
+  }
+ } else line.append(node('span',names[k]+' · 全部任务在每一轮均通过'));
+ const s=D.summary[k];
+ byId('scope').textContent=names[k]+'在 24 题中有 '+s.model_tasks+' 题实际用到了模型。每轮都通过，要求该题的全部对话和检查项在每次运行中均通过。模型请求和 Token 按所有轮次合计。';
+}
+const historyLabels={'rules':'初次运行增强规则。逐题对照发现，审批条款的编号在日志里被误遮挡。','audit-fix':'只修正日志脱敏。引用恢复后，还剩一次把“有审批权限”误当成询问审批门槛的情况。','scope-fix':'区分询问规则和要求执行操作。后端仍不向模型提供建单与审批工具。'};
+for(const h of D.history){const row=node('li');row.append(node('b',h.stable+'/24'),node('span',historyLabels[h.name]));byId('history').append(row)}
+byId('audit').hidden=!D.history.length;
+[mode,task,run].forEach(e=>e.addEventListener('change',render));render();
+</script>
+</body>
+</html>

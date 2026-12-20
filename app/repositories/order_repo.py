@@ -28,11 +28,14 @@ def update_order_status_optimistic(
         session:Session,
         order_id:int,
         expected_version:int,
-        new_status:OrderStatus
+        new_status:OrderStatus,
+        *, commit: bool = True,
 )->bool:
     stmt=update(Order).where(order_id==Order.id,expected_version==Order.version).values(status=new_status,version=Order.version+1,updated_at=datetime.now(timezone.utc))
     result=session.exec(stmt)
-    session.commit()
+    # 写工单时由调用者把订单、工单和明细一次提交。
+    if commit:
+        session.commit()
     return result.rowcount==1
 
 

@@ -1,0 +1,577 @@
+{
+  "config": {
+    "eval_set_sha256": "ac05863087e5ad56b2b5949d1380b25cce7b17e71520204efc93c3aa04b3d8f4",
+    "embedding_model": "text-embedding-v3",
+    "rerank_model": "gte-rerank-v2",
+    "bm25": {
+      "k1": 1.5,
+      "b": 0.75
+    },
+    "refusal_threshold": 0.25
+  },
+  "rerank_degraded_qids": [],
+  "eval_count": {
+    "total": 55,
+    "positive": 47,
+    "ood_negative": 8
+  },
+  "summaries": {
+    "V0 (定长切块 + 单路Dense)": {
+      "count": 47,
+      "recall_at_5": 0.7021,
+      "mrr": 0.6348,
+      "avg_ms": 222.9,
+      "p95_ms": 280.9,
+      "top1_hits": 27
+    },
+    "V1 (保表头切块 + 单路Dense)": {
+      "count": 47,
+      "recall_at_5": 0.9787,
+      "mrr": 0.8564,
+      "avg_ms": 221.1,
+      "p95_ms": 273.0,
+      "top1_hits": 36
+    },
+    "V2 (ACTIVE过滤 + BM25 + RRF)": {
+      "count": 47,
+      "recall_at_5": 1.0,
+      "mrr": 0.9468,
+      "avg_ms": 229.7,
+      "p95_ms": 306.8,
+      "top1_hits": 42
+    },
+    "V3 (V2粗排Top15 + Rerank精排Top5)": {
+      "count": 47,
+      "recall_at_5": 1.0,
+      "mrr": 0.9894,
+      "avg_ms": 590.7,
+      "p95_ms": 842.8,
+      "top1_hits": 46
+    }
+  },
+  "v3_ood_refusal_rate": 1.0,
+  "ood_details": [
+    {
+      "qid": "OOD01",
+      "query": "今天南京仙林大学城天气怎么样，出门用不用带伞？",
+      "top_score": 0.006,
+      "refused": true
+    },
+    {
+      "qid": "OOD02",
+      "query": "买的二手湾流私人公务机航线申请没批下来怎么办理七天无理由退飞机？",
+      "top_score": 0.1555,
+      "refused": true
+    },
+    {
+      "qid": "OOD03",
+      "query": "请问你们电商平台支持直接用比特币或者以太坊钱包扫码付款吗？",
+      "top_score": 0.0311,
+      "refused": true
+    },
+    {
+      "qid": "OOD04",
+      "query": "帮我用C++手写一个带哨兵节点的双向链表LRU缓存算法题代码",
+      "top_score": 0.0061,
+      "refused": true
+    },
+    {
+      "qid": "OOD05",
+      "query": "宠物店买的布偶猫回家三天挑食不吃猫粮怎么走七天无理由换一只英短？",
+      "top_score": 0.1645,
+      "refused": true
+    },
+    {
+      "qid": "OOD06",
+      "query": "新能源汽车高速追尾底盘电池包受损走交强险还是商业车损险理赔？",
+      "top_score": 0.0855,
+      "refused": true
+    },
+    {
+      "qid": "OOD07",
+      "query": "雅思口语考试当天迟到了20分钟没进考场能不能申请退还报名费？",
+      "top_score": 0.0637,
+      "refused": true
+    },
+    {
+      "qid": "OOD08",
+      "query": "A股科创板打新股中签之后忘记缴款弃购几次会被限制申购资格？",
+      "top_score": 0.0061,
+      "refused": true
+    }
+  ],
+  "per_query_ranks": {
+    "Q01": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 3,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 2,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q02": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q03": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q04": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q05": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q06": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 4,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 2,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q07": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q08": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q09": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 3,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q10": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q11": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 2,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 2,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q12": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q13": {
+      "V0 (定长切块 + 单路Dense)": 2,
+      "V1 (保表头切块 + 单路Dense)": null,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 2,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q14": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q15": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q16": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q17": {
+      "V0 (定长切块 + 单路Dense)": 2,
+      "V1 (保表头切块 + 单路Dense)": 2,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 2,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q18": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 3,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q19": {
+      "V0 (定长切块 + 单路Dense)": 2,
+      "V1 (保表头切块 + 单路Dense)": 2,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q20": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q21": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q22": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q23": {
+      "V0 (定长切块 + 单路Dense)": 2,
+      "V1 (保表头切块 + 单路Dense)": 2,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q24": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 2,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q25": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q26": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q27": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q28": {
+      "V0 (定长切块 + 单路Dense)": 2,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q29": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q30": {
+      "V0 (定长切块 + 单路Dense)": 3,
+      "V1 (保表头切块 + 单路Dense)": 2,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 2
+    },
+    "Q31": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q32": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q33": {
+      "V0 (定长切块 + 单路Dense)": null,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q34": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q35": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q36": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q37": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q38": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q39": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q40": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q41": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q42": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q43": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q44": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q45": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q46": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    },
+    "Q47": {
+      "V0 (定长切块 + 单路Dense)": 1,
+      "V1 (保表头切块 + 单路Dense)": 1,
+      "V2 (ACTIVE过滤 + BM25 + RRF)": 1,
+      "V3 (V2粗排Top15 + Rerank精排Top5)": 1
+    }
+  },
+  "v3_positive_gate": {
+    "Q01": {
+      "top_score": 0.3168,
+      "refused": false
+    },
+    "Q02": {
+      "top_score": 0.5515,
+      "refused": false
+    },
+    "Q03": {
+      "top_score": 0.6587,
+      "refused": false
+    },
+    "Q04": {
+      "top_score": 0.3784,
+      "refused": false
+    },
+    "Q05": {
+      "top_score": 0.3594,
+      "refused": false
+    },
+    "Q06": {
+      "top_score": 0.4118,
+      "refused": false
+    },
+    "Q07": {
+      "top_score": 0.5447,
+      "refused": false
+    },
+    "Q08": {
+      "top_score": 0.8025,
+      "refused": false
+    },
+    "Q09": {
+      "top_score": 0.5142,
+      "refused": false
+    },
+    "Q10": {
+      "top_score": 0.4561,
+      "refused": false
+    },
+    "Q11": {
+      "top_score": 0.4871,
+      "refused": false
+    },
+    "Q12": {
+      "top_score": 0.5248,
+      "refused": false
+    },
+    "Q13": {
+      "top_score": 0.3284,
+      "refused": false
+    },
+    "Q14": {
+      "top_score": 0.3199,
+      "refused": false
+    },
+    "Q15": {
+      "top_score": 0.7298,
+      "refused": false
+    },
+    "Q16": {
+      "top_score": 0.2368,
+      "refused": true
+    },
+    "Q17": {
+      "top_score": 0.7083,
+      "refused": false
+    },
+    "Q18": {
+      "top_score": 0.5856,
+      "refused": false
+    },
+    "Q19": {
+      "top_score": 0.4556,
+      "refused": false
+    },
+    "Q20": {
+      "top_score": 0.4523,
+      "refused": false
+    },
+    "Q21": {
+      "top_score": 0.48,
+      "refused": false
+    },
+    "Q22": {
+      "top_score": 0.8334,
+      "refused": false
+    },
+    "Q23": {
+      "top_score": 0.416,
+      "refused": false
+    },
+    "Q24": {
+      "top_score": 0.1881,
+      "refused": true
+    },
+    "Q25": {
+      "top_score": 0.5676,
+      "refused": false
+    },
+    "Q26": {
+      "top_score": 0.7252,
+      "refused": false
+    },
+    "Q27": {
+      "top_score": 0.6694,
+      "refused": false
+    },
+    "Q28": {
+      "top_score": 0.5464,
+      "refused": false
+    },
+    "Q29": {
+      "top_score": 0.7748,
+      "refused": false
+    },
+    "Q30": {
+      "top_score": 0.2143,
+      "refused": true
+    },
+    "Q31": {
+      "top_score": 0.7965,
+      "refused": false
+    },
+    "Q32": {
+      "top_score": 0.7505,
+      "refused": false
+    },
+    "Q33": {
+      "top_score": 0.3632,
+      "refused": false
+    },
+    "Q34": {
+      "top_score": 0.845,
+      "refused": false
+    },
+    "Q35": {
+      "top_score": 0.7783,
+      "refused": false
+    },
+    "Q36": {
+      "top_score": 0.7597,
+      "refused": false
+    },
+    "Q37": {
+      "top_score": 0.6316,
+      "refused": false
+    },
+    "Q38": {
+      "top_score": 0.6826,
+      "refused": false
+    },
+    "Q39": {
+      "top_score": 0.8912,
+      "refused": false
+    },
+    "Q40": {
+      "top_score": 0.7972,
+      "refused": false
+    },
+    "Q41": {
+      "top_score": 0.8419,
+      "refused": false
+    },
+    "Q42": {
+      "top_score": 0.8038,
+      "refused": false
+    },
+    "Q43": {
+      "top_score": 0.5759,
+      "refused": false
+    },
+    "Q44": {
+      "top_score": 0.8163,
+      "refused": false
+    },
+    "Q45": {
+      "top_score": 0.7462,
+      "refused": false
+    },
+    "Q46": {
+      "top_score": 0.8634,
+      "refused": false
+    },
+    "Q47": {
+      "top_score": 0.8589,
+      "refused": false
+    }
+  }
+}

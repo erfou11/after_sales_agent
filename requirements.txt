@@ -10,3 +10,5 @@ openai
 faker
 pytest
 httpx
+mcp>=1.2,<2
+langgraph

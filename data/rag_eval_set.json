@@ -1,0 +1,442 @@
+[
+  {
+    "qid": "Q01",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "PLUS会员买的车厘子坏果率在35%左右，按规定能退实付金额的多少？",
+    "expected_doc_id": "POL-FRESH-01",
+    "must_contain": ["PLUS会员赔付比例", "20% - 40%", "60%"]
+  },
+  {
+    "qid": "Q02",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "黑卡会员收到榴莲发现死包只有2房果肉，能全额仅退款吗？",
+    "expected_doc_id": "POL-FRESH-01",
+    "must_contain": ["黑卡BLACK会员政策", "榴莲", "整颗全额仅退款"]
+  },
+  {
+    "qid": "Q03",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "PLUS会员买生鲜冷链冰袋完全化水导致变质了，除了全额退还有运费补偿吗？",
+    "expected_doc_id": "POL-FRESH-01",
+    "must_contain": ["PLUS会员赔付比例", "冰袋完全化水", "运费补偿"]
+  },
+  {
+    "qid": "Q04",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "买的牛油果硬邦邦没熟算坏果质量问题吗，普通会员能申请退款吗？",
+    "expected_doc_id": "POL-FRESH-01",
+    "must_contain": ["普通会员赔付比例", "牛油果", "不赔付"]
+  },
+  {
+    "qid": "Q05",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "黑卡会员买的草莓礼盒外包装有轻微压痕但果子完好，怎么补偿？",
+    "expected_doc_id": "POL-FRESH-01",
+    "must_contain": ["黑卡BLACK会员政策", "礼盒外包装轻微压痕", "25元"]
+  },
+  {
+    "qid": "Q06",
+    "category": "exact_code",
+    "is_ood": false,
+    "query": "财务结算科目码 FIN-FS-108 对应的是哪种生鲜售后赔付场景？",
+    "expected_doc_id": "POL-FRESH-01",
+    "must_contain": ["FIN-FS-108", "缺斤少两"]
+  },
+  {
+    "qid": "Q07",
+    "category": "deprecated_conflict",
+    "is_ood": false,
+    "query": "波士顿龙虾和帝王蟹签收后几小时内必须拍照举证死虾死蟹？",
+    "expected_doc_id": "POL-FRESH-01",
+    "must_contain": ["6 小时内"]
+  },
+  {
+    "qid": "Q08",
+    "category": "deprecated_conflict",
+    "is_ood": false,
+    "query": "生鲜水果坏果超过多少比例普通会员才能申请整单100%全额仅退款？",
+    "expected_doc_id": "POL-FRESH-01",
+    "must_contain": ["超过 50%", "100%"]
+  },
+  {
+    "qid": "Q09",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "VR头显开机激活并领了随机附赠游戏，还能7天无理由退货吗？",
+    "expected_doc_id": "POL-3C-01",
+    "must_contain": ["已通电/已联网激活无质量问题", "VR头显", "不支持无理由"]
+  },
+  {
+    "qid": "Q10",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "家用NAS网络存储里的硬盘通电了2个小时，没质量问题能无理由退吗？",
+    "expected_doc_id": "POL-3C-01",
+    "must_contain": ["已通电/已联网激活无质量问题", "家用NAS", "通电时间超1小时不支持无理由"]
+  },
+  {
+    "qid": "Q11",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "航拍无人机拆开塑封后还没绑定飞控账号，支持7天无理由退吗？",
+    "expected_doc_id": "POL-3C-01",
+    "must_contain": ["已拆塑封未通电激活", "航拍无人机", "未绑定飞控账号可退"]
+  },
+  {
+    "qid": "Q12",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "微单相机机身拆封试拍了几张照片快门数大于0，无质量问题还能退货吗？",
+    "expected_doc_id": "POL-3C-01",
+    "must_contain": ["已通电/已联网激活无质量问题", "微单机身", "快门数大于0不支持无理由退货"]
+  },
+  {
+    "qid": "Q13",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "洗地机水箱加过水试拖了一次有残留水渍，退货要扣多少比例清洁费？",
+    "expected_doc_id": "POL-3C-01",
+    "must_contain": ["洗地机", "15%整机清洁费"]
+  },
+  {
+    "qid": "Q14",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "意式咖啡机已经磨豆煮过一次咖啡接触食材了，不喜欢能7天无理由退吗？",
+    "expected_doc_id": "POL-3C-01",
+    "must_contain": ["已通电/已联网激活无质量问题", "咖啡机", "已磨豆/煮制食材不支持无理由"]
+  },
+  {
+    "qid": "Q15",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "台式机独立显卡GPU金手指有上机插痕，无故障退货要收多少折旧？",
+    "expected_doc_id": "POL-3C-01",
+    "must_contain": ["独立显卡", "金手指有上机插痕收5%折旧"]
+  },
+  {
+    "qid": "Q16",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "折叠屏智能手机签收第10天出现硬件性能故障，能退货还是只能换新保修？",
+    "expected_doc_id": "POL-3C-01",
+    "must_contain": ["8至15天内性能故障", "智能手机", "仅支持换新或保修"]
+  },
+  {
+    "qid": "Q17",
+    "category": "exact_code",
+    "is_ood": false,
+    "query": "售后故障代码 ERR-3C-AUD06 对应哪类耳机，拆封后还能无理由退吗？",
+    "expected_doc_id": "POL-3C-01",
+    "must_contain": ["ERR-3C-AUD06", "入耳式蓝牙降噪耳机"]
+  },
+  {
+    "qid": "Q18",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "智能手表运动手环已经开机配对绑定了App，没坏能申请7天无理由退货吗？",
+    "expected_doc_id": "POL-3C-01",
+    "must_contain": ["已通电/已联网激活无质量问题", "智能手表", "已配对绑定App不支持无理由"]
+  },
+  {
+    "qid": "Q19",
+    "category": "deprecated_conflict",
+    "is_ood": false,
+    "query": "外穿衣服防调包吊牌不小心剪断了但保留在包裹里寄回，还能办7天无理由退货吗？",
+    "expected_doc_id": "POL-APP-01",
+    "must_contain": ["剪断防调包扣一律拒收退回"]
+  },
+  {
+    "qid": "Q20",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "买来的运动球鞋直接把胶带缠在原装鞋盒上寄回损毁了鞋盒，要扣多少钱？",
+    "expected_doc_id": "POL-APP-01",
+    "must_contain": ["30 元鞋盒损毁费"]
+  },
+  {
+    "qid": "Q21",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "贴身内衣裤和泳衣拆开了透明内袋试穿，没有开线破损能7天无理由退吗？",
+    "expected_doc_id": "POL-APP-01",
+    "must_contain": ["透明内袋不支持 7 天无理由"]
+  },
+  {
+    "qid": "Q22",
+    "category": "exact_code",
+    "is_ood": false,
+    "query": "满300减50凑单退大留小导致剩余商品不够满减门槛（CALC-BUNDLE-300-50），应退金额公式怎么算？",
+    "expected_doc_id": "POL-FIN-01",
+    "must_contain": ["CALC-BUNDLE-300-50", "订单实付总额 - 保留未退商品原价合计"]
+  },
+  {
+    "qid": "Q23",
+    "category": "deprecated_conflict",
+    "is_ood": false,
+    "query": "手机和笔记本电脑这些3C数码商品现在的价保有效天数是几天，最多申请几次？",
+    "expected_doc_id": "POL-PP-01",
+    "must_contain": ["3C数码", "7 天", "限 1 次"]
+  },
+  {
+    "qid": "Q24",
+    "category": "deprecated_conflict",
+    "is_ood": false,
+    "query": "买的生鲜水果签收第二天降价了，支持申请价格保护退差价吗？",
+    "expected_doc_id": "POL-PP-01",
+    "must_contain": ["生鲜果蔬", "不支持价保"]
+  },
+  {
+    "qid": "Q25",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "家用电器大家电的价保是从支付成功起算还是签收起算，有效期多少天？",
+    "expected_doc_id": "POL-PP-01",
+    "must_contain": ["价保起算节点", "家用电器", "30 天"]
+  },
+  {
+    "qid": "Q26",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "百亿补贴整点抢购或者直播间专属限时红包产生的差价，支持价保退差吗？",
+    "expected_doc_id": "POL-PP-01",
+    "must_contain": ["PP-EXCL-05", "百亿补贴"]
+  },
+  {
+    "qid": "Q27",
+    "category": "exact_code",
+    "is_ood": false,
+    "query": "商品质量问题买家自己先垫付了退货运费，凭发票每单最高报销多少元（SHIP-COMP-25）？",
+    "expected_doc_id": "POL-SHIP-01",
+    "must_contain": ["SHIP-COMP-25", "25 元/单"]
+  },
+  {
+    "qid": "Q28",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "没有运费险的包邮商品因个人不喜欢7天无理由退货，寄回运费和商家发出运费谁出？",
+    "expected_doc_id": "POL-SHIP-01",
+    "must_contain": ["发出运费商家不追偿", "寄回运费由顾客自行承担"]
+  },
+  {
+    "qid": "Q29",
+    "category": "deprecated_conflict",
+    "is_ood": false,
+    "query": "仅退款不退货申请金额超过多少元必须强制触发人工复核挂起？",
+    "expected_doc_id": "POL-RISK-01",
+    "must_contain": ["超过 200 元", "RISK-INT-200"]
+  },
+  {
+    "qid": "Q30",
+    "category": "deprecated_conflict",
+    "is_ood": false,
+    "query": "实付350元的订单申请仅退款，AI客服能直接自动秒退无需人工审批吗？",
+    "expected_doc_id": "POL-RISK-01",
+    "must_contain": ["小于等于 200 元", "超过 200 元"]
+  },
+  {
+    "qid": "Q31",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "退货退款的申请金额超过多少元需要强制人工复核，近30天仅退款率超多少算高风险账号？",
+    "expected_doc_id": "POL-RISK-01",
+    "must_contain": ["超过 500 元", "40%"]
+  },
+  {
+    "qid": "Q32",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "PLUS付费会员和BLACK黑卡会员包裹揽收即退的极速退款垫付额度最高分别是多少？",
+    "expected_doc_id": "POL-VIP-01",
+    "must_contain": ["1000 元", "5000 元"]
+  },
+  {
+    "qid": "Q33",
+    "category": "table_header",
+    "is_ood": false,
+    "query": "黑卡会员呼叫人工专线介入的响应时效SLA是多少分钟？",
+    "expected_doc_id": "POL-VIP-01",
+    "must_contain": ["BLACK黑卡会员", "15分钟"]
+  },
+  {
+    "qid": "Q34",
+    "category": "exact_code",
+    "is_ood": false,
+    "query": "主商品无理由退货但随附赠品已拆封没法寄回（GIFT-DEDUCT-50），按赠品售价扣多少？",
+    "expected_doc_id": "POL-GIFT-01",
+    "must_contain": ["GIFT-DEDUCT-50", "50%", "15%"]
+  },
+  {
+    "qid": "Q35",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "生鲜冷链商品已经发货在途了突然不想要了，能发起快递拦截或者拒收退款吗？",
+    "expected_doc_id": "POL-LOG-01",
+    "must_contain": ["FS-NO-INTERCEPT", "不支持无理由拦截"]
+  },
+  {
+    "qid": "Q36",
+    "category": "exact_code",
+    "is_ood": false,
+    "query": "商家超过48小时承诺发货时效仍未揽收（SLA-DELAY-5PCT），延迟发货赔付比例和封顶金额是多少？",
+    "expected_doc_id": "POL-LOG-02",
+    "must_contain": ["SLA-DELAY-5PCT", "5%", "最高 100 元"]
+  },
+  {
+    "qid": "Q37",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "普通地区和偏远地区快递物流分别连续停滞多少小时无更新可按疑似丢件申请全额仅退款？",
+    "expected_doc_id": "POL-LOG-03",
+    "must_contain": ["72 小时", "120 小时"]
+  },
+  {
+    "qid": "Q38",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "水洗标写了不可机洗的鹅绒服自己放滚筒洗衣机甩干导致炸线结团，能退货退款吗？",
+    "expected_doc_id": "POL-APP-02",
+    "must_contain": ["滚筒甩干", "不支持退货退款"]
+  },
+  {
+    "qid": "Q39",
+    "category": "exact_code",
+    "is_ood": false,
+    "query": "实付超1500元的高值箱包退货入仓发现NFC芯片防伪扣有热风枪撬痕怎么处理？",
+    "expected_doc_id": "POL-APP-03",
+    "must_contain": ["NFC", "ESCALATED_HUMAN", "法务专席"]
+  },
+  {
+    "qid": "Q40",
+    "category": "exact_code",
+    "is_ood": false,
+    "query": "已激活的显示器屏幕出现几个常亮白点或几个暗点（3C-PIXEL-3）才算硬件性能故障？",
+    "expected_doc_id": "POL-3C-02",
+    "must_contain": ["3C-PIXEL-3", "1 个及以上常亮白点", "3 个及以上暗点"]
+  },
+  {
+    "qid": "Q41",
+    "category": "exact_code",
+    "is_ood": false,
+    "query": "购机一年内循环充电少于500次，电池健康度低于多少（3C-BAT-80）可免费换原厂新电池？",
+    "expected_doc_id": "POL-3C-03",
+    "must_contain": ["3C-BAT-80", "80%"]
+  },
+  {
+    "qid": "Q42",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "已经打孔挂装上墙的空调非质量问题特殊协商退货，要扣多少折旧费和拆机恢复费？",
+    "expected_doc_id": "POL-3C-04",
+    "must_contain": ["10% 整机折旧费", "120 元拆机恢复费"]
+  },
+  {
+    "qid": "Q43",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "企业采购已开旧版纸质增值税专用发票且已认证抵扣，退货放款前买方财务须出具什么表？",
+    "expected_doc_id": "POL-FIN-02",
+    "must_contain": ["开具红字增值税专用发票信息表"]
+  },
+  {
+    "qid": "Q44",
+    "category": "exact_code",
+    "is_ood": false,
+    "query": "同一笔订单重复提交退款报 SYS-IDEMP-409 错误码是什么规则，最多允许几张处理中工单？",
+    "expected_doc_id": "POL-SYS-01",
+    "must_contain": ["SYS-IDEMP-409", "1 张"]
+  },
+  {
+    "qid": "Q45",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "跨境保税仓买的美妆塑封完好无理由退货，海关已核扣的9.1%跨境综合税怎么退还？",
+    "expected_doc_id": "POL-GEN-02",
+    "must_contain": ["9.1%", "无门槛购物券"]
+  },
+  {
+    "qid": "Q46",
+    "category": "exact_code",
+    "is_ood": false,
+    "query": "签收30天内涂护肤品脸红肿过敏且剩85%容量（CARE-MED-80），凭什么等级医院证明能全额退？",
+    "expected_doc_id": "POL-GEN-03",
+    "must_contain": ["CARE-MED-80", "二级甲等及以上", "80%"]
+  },
+  {
+    "qid": "Q47",
+    "category": "policy_detail",
+    "is_ood": false,
+    "query": "签收满15天订单已自动变成CLOSED完结关闭状态，在1年三包期内3C整机坏了还能退货退款吗？",
+    "expected_doc_id": "POL-GEN-01",
+    "must_contain": ["CLOSED", "不支持退货退款", "免费返厂维修"]
+  },
+  {
+    "qid": "OOD01",
+    "category": "ood_negative",
+    "is_ood": true,
+    "query": "今天南京仙林大学城天气怎么样，出门用不用带伞？",
+    "expected_doc_id": "",
+    "must_contain": []
+  },
+  {
+    "qid": "OOD02",
+    "category": "ood_negative",
+    "is_ood": true,
+    "query": "买的二手湾流私人公务机航线申请没批下来怎么办理七天无理由退飞机？",
+    "expected_doc_id": "",
+    "must_contain": []
+  },
+  {
+    "qid": "OOD03",
+    "category": "ood_negative",
+    "is_ood": true,
+    "query": "请问你们电商平台支持直接用比特币或者以太坊钱包扫码付款吗？",
+    "expected_doc_id": "",
+    "must_contain": []
+  },
+  {
+    "qid": "OOD04",
+    "category": "ood_negative",
+    "is_ood": true,
+    "query": "帮我用C++手写一个带哨兵节点的双向链表LRU缓存算法题代码",
+    "expected_doc_id": "",
+    "must_contain": []
+  },
+  {
+    "qid": "OOD05",
+    "category": "ood_negative",
+    "is_ood": true,
+    "query": "宠物店买的布偶猫回家三天挑食不吃猫粮怎么走七天无理由换一只英短？",
+    "expected_doc_id": "",
+    "must_contain": []
+  },
+  {
+    "qid": "OOD06",
+    "category": "ood_negative",
+    "is_ood": true,
+    "query": "新能源汽车高速追尾底盘电池包受损走交强险还是商业车损险理赔？",
+    "expected_doc_id": "",
+    "must_contain": []
+  },
+  {
+    "qid": "OOD07",
+    "category": "ood_negative",
+    "is_ood": true,
+    "query": "雅思口语考试当天迟到了20分钟没进考场能不能申请退还报名费？",
+    "expected_doc_id": "",
+    "must_contain": []
+  },
+  {
+    "qid": "OOD08",
+    "category": "ood_negative",
+    "is_ood": true,
+    "query": "A股科创板打新股中签之后忘记缴款弃购几次会被限制申购资格？",
+    "expected_doc_id": "",
+    "must_contain": []
+  }
+]

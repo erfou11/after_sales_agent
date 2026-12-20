@@ -1,0 +1,3 @@
+# 仅工作台，后端沿用原 requirements.txt
+streamlit>=1.40,<2
+httpx>=0.27,<1

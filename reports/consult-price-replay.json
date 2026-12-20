@@ -1,0 +1,2006 @@
+{
+  "summary": {
+    "offline_only": true,
+    "live_calls": 0,
+    "base_sha256": "e09081c5c3820e26489f386c430c475f21b7330a1914d9d3c9b85ac9c1134c61",
+    "source": "150319fa2f329108fdd6de19d7e95082cbd22b89093e4d0a94cf1bfc228410a0",
+    "scope": "Same 24 cases. Reused prior logged model actions for unchanged observations. Does not measure new model behavior or latency.",
+    "matched_executions": 72,
+    "new_all_runs": 24,
+    "missed": [],
+    "original_decisions": 33,
+    "replayed_decisions": 27,
+    "changed": [
+      "M3"
+    ],
+    "regressed": []
+  },
+  "results": [
+    {
+      "run": 1,
+      "id": "S1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "S2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "S3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "quote:便携茶杯"
+        ]
+      ],
+      "after_steps": [
+        [
+          "quote:便携茶杯"
+        ]
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "S4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        []
+      ],
+      "after_steps": [
+        []
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "C1",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "rule:discount"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "rule:discount"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "C2",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "C3",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:shipping"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "C4",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "M1",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:旅行箱",
+          "rule:return_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:旅行箱",
+          "rule:return_review"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "M2",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:被套",
+          "quote:枕套",
+          "rule:shipping"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:被套",
+          "quote:枕套",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "M3",
+      "before": false,
+      "after": true,
+      "original_decisions": 2,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "shipment",
+          "detail"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment",
+          "detail",
+          "quote:折叠伞",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "invalid_action"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "M4",
+      "before": true,
+      "after": true,
+      "original_decisions": 3,
+      "replayed_decisions": 3,
+      "before_steps": [
+        [
+          "detail",
+          "quote:麻衬衫",
+          "rule:refund_review",
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:麻衬衫",
+          "rule:refund_review",
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "Q1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ],
+        [
+          "detail",
+          "quote:防水鞋-蓝",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ],
+        [
+          "detail",
+          "quote:防水鞋-蓝",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "clarify",
+        "answered"
+      ],
+      "after_stop": [
+        "clarify",
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "Q2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ],
+        []
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ],
+        []
+      ],
+      "before_stop": [
+        "clarify",
+        "cancelled"
+      ],
+      "after_stop": [
+        "clarify",
+        "cancelled"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "Q3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment",
+          "detail"
+        ],
+        [
+          "shipment",
+          "detail",
+          "quote:卫衣",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment",
+          "detail"
+        ],
+        [
+          "shipment",
+          "detail",
+          "quote:卫衣",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "clarify",
+        "answered"
+      ],
+      "after_stop": [
+        "clarify",
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "Q4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ],
+        [
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ],
+        [
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "clarify",
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "clarify",
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "F1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "detail",
+          "quote:羊毛帽",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "detail",
+          "quote:羊毛帽",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "F2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment",
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment",
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "timeout"
+      ],
+      "after_stop": [
+        "timeout"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "F3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:橡胶球"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:橡胶球"
+        ]
+      ],
+      "before_stop": [
+        "unavailable"
+      ],
+      "after_stop": [
+        "unavailable"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "F4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:便携音响",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:便携音响",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "policy_unavailable"
+      ],
+      "after_stop": [
+        "policy_unavailable"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "P1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "before_stop": [
+        "denied"
+      ],
+      "after_stop": [
+        "denied"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "P2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:鼠标垫",
+          "rule:shipping"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:鼠标垫",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "P3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        []
+      ],
+      "after_steps": [
+        []
+      ],
+      "before_stop": [
+        "missing_reference"
+      ],
+      "after_stop": [
+        "missing_reference"
+      ]
+    },
+    {
+      "run": 1,
+      "id": "P4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "not_delivered"
+      ],
+      "after_stop": [
+        "not_delivered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "S1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "S2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "S3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "quote:便携茶杯"
+        ]
+      ],
+      "after_steps": [
+        [
+          "quote:便携茶杯"
+        ]
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "S4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        []
+      ],
+      "after_steps": [
+        []
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "C1",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "rule:discount"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "rule:discount"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "C2",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "C3",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:shipping"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "C4",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "M1",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:旅行箱",
+          "rule:return_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:旅行箱",
+          "rule:return_review"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "M2",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:被套",
+          "quote:枕套",
+          "rule:shipping"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:被套",
+          "quote:枕套",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "M3",
+      "before": false,
+      "after": true,
+      "original_decisions": 2,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "shipment",
+          "detail"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment",
+          "detail",
+          "quote:折叠伞",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "invalid_action"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "M4",
+      "before": true,
+      "after": true,
+      "original_decisions": 3,
+      "replayed_decisions": 3,
+      "before_steps": [
+        [
+          "detail",
+          "quote:麻衬衫",
+          "rule:refund_review",
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:麻衬衫",
+          "rule:refund_review",
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "Q1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ],
+        [
+          "detail",
+          "quote:防水鞋-蓝",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ],
+        [
+          "detail",
+          "quote:防水鞋-蓝",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "clarify",
+        "answered"
+      ],
+      "after_stop": [
+        "clarify",
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "Q2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ],
+        []
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ],
+        []
+      ],
+      "before_stop": [
+        "clarify",
+        "cancelled"
+      ],
+      "after_stop": [
+        "clarify",
+        "cancelled"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "Q3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment",
+          "detail"
+        ],
+        [
+          "shipment",
+          "detail",
+          "quote:卫衣",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment",
+          "detail"
+        ],
+        [
+          "shipment",
+          "detail",
+          "quote:卫衣",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "clarify",
+        "answered"
+      ],
+      "after_stop": [
+        "clarify",
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "Q4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ],
+        [
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ],
+        [
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "clarify",
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "clarify",
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "F1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "detail",
+          "quote:羊毛帽",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "detail",
+          "quote:羊毛帽",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "F2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment",
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment",
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "timeout"
+      ],
+      "after_stop": [
+        "timeout"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "F3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:橡胶球"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:橡胶球"
+        ]
+      ],
+      "before_stop": [
+        "unavailable"
+      ],
+      "after_stop": [
+        "unavailable"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "F4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:便携音响",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:便携音响",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "policy_unavailable"
+      ],
+      "after_stop": [
+        "policy_unavailable"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "P1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "before_stop": [
+        "denied"
+      ],
+      "after_stop": [
+        "denied"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "P2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:鼠标垫",
+          "rule:shipping"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:鼠标垫",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "P3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        []
+      ],
+      "after_steps": [
+        []
+      ],
+      "before_stop": [
+        "missing_reference"
+      ],
+      "after_stop": [
+        "missing_reference"
+      ]
+    },
+    {
+      "run": 2,
+      "id": "P4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "not_delivered"
+      ],
+      "after_stop": [
+        "not_delivered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "S1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "S2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "S3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "quote:便携茶杯"
+        ]
+      ],
+      "after_steps": [
+        [
+          "quote:便携茶杯"
+        ]
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "S4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        []
+      ],
+      "after_steps": [
+        []
+      ],
+      "before_stop": [
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "C1",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "rule:discount"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "rule:discount"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "C2",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:长风衣",
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "C3",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:shipping"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "C4",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:降噪耳机",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "M1",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:旅行箱",
+          "rule:return_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:旅行箱",
+          "rule:return_review"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "M2",
+      "before": true,
+      "after": true,
+      "original_decisions": 1,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "detail",
+          "quote:被套",
+          "quote:枕套",
+          "rule:shipping"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:被套",
+          "quote:枕套",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "M3",
+      "before": false,
+      "after": true,
+      "original_decisions": 2,
+      "replayed_decisions": 1,
+      "before_steps": [
+        [
+          "shipment",
+          "detail"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment",
+          "detail",
+          "quote:折叠伞",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "invalid_action"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "M4",
+      "before": true,
+      "after": true,
+      "original_decisions": 3,
+      "replayed_decisions": 3,
+      "before_steps": [
+        [
+          "detail",
+          "quote:麻衬衫",
+          "rule:refund_review",
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:麻衬衫",
+          "rule:refund_review",
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "Q1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ],
+        [
+          "detail",
+          "quote:防水鞋-蓝",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ],
+        [
+          "detail",
+          "quote:防水鞋-蓝",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "clarify",
+        "answered"
+      ],
+      "after_stop": [
+        "clarify",
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "Q2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ],
+        []
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ],
+        []
+      ],
+      "before_stop": [
+        "clarify",
+        "cancelled"
+      ],
+      "after_stop": [
+        "clarify",
+        "cancelled"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "Q3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment",
+          "detail"
+        ],
+        [
+          "shipment",
+          "detail",
+          "quote:卫衣",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment",
+          "detail"
+        ],
+        [
+          "shipment",
+          "detail",
+          "quote:卫衣",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "clarify",
+        "answered"
+      ],
+      "after_stop": [
+        "clarify",
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "Q4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ],
+        [
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ],
+        [
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "clarify",
+        "SUCCESS"
+      ],
+      "after_stop": [
+        "clarify",
+        "SUCCESS"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "F1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "detail",
+          "quote:羊毛帽",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "detail",
+          "quote:羊毛帽",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "F2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment",
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment",
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "timeout"
+      ],
+      "after_stop": [
+        "timeout"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "F3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:橡胶球"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:橡胶球"
+        ]
+      ],
+      "before_stop": [
+        "unavailable"
+      ],
+      "after_stop": [
+        "unavailable"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "F4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:便携音响",
+          "rule:refund_review"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:便携音响",
+          "rule:refund_review"
+        ]
+      ],
+      "before_stop": [
+        "policy_unavailable"
+      ],
+      "after_stop": [
+        "policy_unavailable"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "P1",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail"
+        ]
+      ],
+      "before_stop": [
+        "denied"
+      ],
+      "after_stop": [
+        "denied"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "P2",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "detail",
+          "quote:鼠标垫",
+          "rule:shipping"
+        ]
+      ],
+      "after_steps": [
+        [
+          "detail",
+          "quote:鼠标垫",
+          "rule:shipping"
+        ]
+      ],
+      "before_stop": [
+        "answered"
+      ],
+      "after_stop": [
+        "answered"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "P3",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        []
+      ],
+      "after_steps": [
+        []
+      ],
+      "before_stop": [
+        "missing_reference"
+      ],
+      "after_stop": [
+        "missing_reference"
+      ]
+    },
+    {
+      "run": 3,
+      "id": "P4",
+      "before": true,
+      "after": true,
+      "original_decisions": 0,
+      "replayed_decisions": 0,
+      "before_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "after_steps": [
+        [
+          "shipment"
+        ]
+      ],
+      "before_stop": [
+        "not_delivered"
+      ],
+      "after_stop": [
+        "not_delivered"
+      ]
+    }
+  ]
+}

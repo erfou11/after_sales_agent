@@ -1,0 +1,9 @@
+# 仅在显式选择百炼合成任务评测时叠加。仅脚本专用客户端可读取该 Key。
+services:
+  runner:
+    environment:
+      CONSULT_BAILIAN_KEY: ${LLM_API_KEY:?configure LLM_API_KEY}
+      LLM_MODEL: ${LLM_MODEL:?configure LLM_MODEL}
+    networks: [private, consult-outbound]
+networks:
+  consult-outbound: {}

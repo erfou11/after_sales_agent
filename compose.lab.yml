@@ -1,0 +1,68 @@
+# 不读项目 .env，不挂载项目根目录，不发布数据库端口。
+name: sales-practice
+x-common: &common
+  image: after_sales_agent-web:latest
+  working_dir: /app
+  volumes:
+    - ./app:/app/app:ro
+    - ./data:/app/data:ro
+    - ./scripts:/app/scripts:ro
+    - ./tests:/app/tests:ro
+    - ./reports:/app/reports
+  environment: &offline
+    PYTHONDONTWRITEBYTECODE: "1"
+    PYTEST_ADDOPTS: "-p no:cacheprovider"
+    SALES_OFFLINE: "true"
+    SALES_ACCESS: '${SALES_ACCESS:?Use scripts/lab.sh}'
+    LLM_API_KEY: "offline-no-provider"
+    LLM_BASE_URL: "http://127.0.0.1:1/v1"
+    RERANK_URL: "http://127.0.0.1:1/rerank"
+    QDRANT_URL: "http://127.0.0.1:1"
+    GATEWAY_KEY: ""
+    GATEWAY_URL: ""
+    DATABASE_URL: "mysql+pymysql://practice:${LAB_PASSWORD:?}@practice-db:3306/agent_lab?charset=utf8mb4"
+    REDIS_URL: "redis://practice-redis:6379/14"
+  depends_on:
+    practice-db: {condition: service_healthy}
+    practice-redis: {condition: service_healthy}
+  networks: [private]
+services:
+  practice-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_USER: practice
+      MYSQL_PASSWORD: ${LAB_PASSWORD:?}
+      MYSQL_DATABASE: agent_lab
+    tmpfs: [/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u practice agent_lab -e 'SELECT 1' >/dev/null"]
+      interval: 2s
+      timeout: 3s
+      retries: 35
+    networks: [private]
+  practice-redis:
+    image: redis:alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    networks: [private]
+  runner:
+    <<: *common
+    profiles: ["test"]
+    environment:
+      <<: *offline
+      SALES_LAB_TESTS: "true"
+    command: ["python", "-m", "pytest", "-q", "tests/flows"]
+  demo:
+    <<: *common
+    profiles: ["demo"]
+    command: ["sh", "-ec", "python -m scripts.prepare_lab && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    networks: [private, ui]
+    ports: ["127.0.0.1:8116:8000"]
+networks:
+  private: {internal: true}
+  ui: {}

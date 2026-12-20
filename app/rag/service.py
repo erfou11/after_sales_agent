@@ -1,14 +1,19 @@
 """P-D6（升级 V3 · 第 2 关收官）：多轮指代改写 + Rerank 阈值拒答 + 售后规则有据问答服务。"""
+
 import logging
+import re
+
 from openai import OpenAI
 
 from app.config import settings
+from app.rag.exact import exact_clause
 from app.rag.hybrid import search_hybrid_v2
 from app.rag.reranker import rerank_chunks
+from app.sales.trace import record_usage
 
 logger = logging.getLogger(__name__)
 
-client = OpenAI(api_key=settings.llm_api_key, base_url=settings.llm_base_url)
+client = OpenAI(**settings.chat_options())
 
 REWRITE_SYSTEM_PROMPT = (
     "你是电商售后检索改写助手。请结合对话历史，将用户的最新追问改写为一条主语完整、可独立检索售后规则的简短问句。"
@@ -23,7 +28,6 @@ POLICY_SYSTEM_PROMPT = (
 REFUSAL_MSG = "抱歉，当前售后规则库未查到相关规定，建议转接人工客服核实。"
 
 
-
 def rewrite_query(query: str, history: list[dict] | None = None, timeout: float = 1.5) -> str:
     """多轮指代消解：返回补全主语后的独立检索问句。"""
     # 1. 无历史记录（单轮提问）时，直接原样返回 query
@@ -32,31 +36,43 @@ def rewrite_query(query: str, history: list[dict] | None = None, timeout: float 
     # 4. except 捕获网络/超时异常，记录 warning 日志并兜底返回原 query
     if not history:
         return query
-    lines=[]
+    if settings.sales_offline:
+        from app.sales.offline import rewrite
 
-    for msg in history[-4:]:
+        try:
+            return rewrite(query, history)
+        except TimeoutError:
+            return query
+    lines = []
+
+    text_history = [m for m in history if m.get("content") and m["role"] in ("assistant", "user")]
+    summary = [m for m in text_history[:-4] if m["content"].startswith("早前会话摘要")]
+    for msg in summary[:1] + text_history[-4:]:
         lines.append(f"{msg['role']}:{msg['content']}")
-    history_text="\n".join(lines)
-    messages=[        {
-            "role":"system",
-            "content":REWRITE_SYSTEM_PROMPT,
-        }
-        ,
+    history_text = "\n".join(lines)
+    messages = [
         {
-            "role":"user",
-            "content":f"对话历史:\n{history_text}\n\n最新追问:{query}",
-        }
+            "role": "system",
+            "content": REWRITE_SYSTEM_PROMPT,
+        },
+        {
+            "role": "user",
+            "content": f"对话历史:\n{history_text}\n\n最新追问:{query}",
+        },
     ]
     try:
-       
-        resp=client.chat.completions.create(messages=messages,timeout=timeout,temperature=0.0,model=settings.llm_model)
-        ans=(resp.choices[0].message.content or "").strip()
+        resp = client.chat.completions.create(
+            messages=messages, timeout=timeout, temperature=0.0, model=settings.chat_model
+        )
+        record_usage(resp)
+        ans = (resp.choices[0].message.content or "").strip()
         if ans:
             return ans
         return query
     except Exception as exc:
-        logger.warning(f"network error or timeout detail:{exc}")
+        logger.warning("检索改写失败，使用原问句 (%s)", type(exc).__name__)
         return query
+
 
 def search_rag_v3(
     collection_name: str,
@@ -70,10 +86,35 @@ def search_rag_v3(
     # 2. 用改写后的检索词调 search_hybrid_v2 粗排召回 recall_top_n 条候选
     # 3. 用改写后的检索词调 rerank_chunks 精排重排保留 final_top_n 条
     # 4. 返回 {"original_query": ..., "rewritten_query": ..., "hits": ...}
-    rewritten=rewrite_query(query,history)
-    ruf_sort=search_hybrid_v2(collection_name,rewritten,top_n=recall_top_n,recall_k=recall_top_n)
-    auc_sort=rerank_chunks(rewritten,ruf_sort,top_n=final_top_n)
-    return {"original_query":query,"rewritten_query":rewritten,"hits":auc_sort}
+    rewritten = rewrite_query(query, history)
+    if settings.sales_offline:
+        from app.sales.offline import search
+
+        return search(rewritten, recall_top_n, final_top_n)
+    ruf_sort = search_hybrid_v2(collection_name, rewritten, top_n=recall_top_n, recall_k=recall_top_n)
+    auc_sort = rerank_chunks(rewritten, ruf_sort, top_n=final_top_n)
+    return {"original_query": query, "rewritten_query": rewritten, "hits": auc_sort}
+
+
+def policy_request(query: str, hits: list[dict], *, history=None) -> tuple[list[dict], bool]:
+    """构造真实请求，压测复用此函数。只允许单轮、未降级的公开规则问答复用结果。"""
+    evidence = "\n\n".join(f"规则编号{hit['doc_id']}:\n{hit['text']}" for hit in hits)
+    messages = [
+        {"role": "system", "content": POLICY_SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": f"请严格依据以下参考资料回答用户问题:\n{evidence}\n\n用户问题:{query}",
+        },
+    ]
+    sensitive = re.search(r"(?i)ord[ _-]?\d|\d{7,}|@|订单号|手机号|收货地址|\n", query)
+    public = bool(
+        hits
+        and not history
+        and not sensitive
+        and all(not h.get("rerank_degraded") and h.get("status") == "ACTIVE" for h in hits)
+    )
+    return messages, public
+
 
 def answer_policy_query(
     query: str,
@@ -81,40 +122,75 @@ def answer_policy_query(
     collection_name: str = "policies_v1",
     min_score: float = 0.25,
 ) -> dict:
-    """对外售后规则问答入口（含前置阈值硬拒答 + 有据问答生成）。"""
-    # 1. 调用 search_rag_v3 获取改写词 rewritten 与精排列表 hits
-    # 2. 前置硬拒答检查：若 hits 为空，或第 1 名未降级(rerank_degraded 为 False)且 rerank_score < min_score，
-    #    直接返回拒答字典（answer=REFUSAL_MSG, refused=True, citations=[], rewritten_query, top_score）
-    # 3. 遍历 hits：收集去重后的 doc_id 列表 citations，并把每条的 doc_id 与 text 拼成参考资料文本
-    # 4. 调用大模型（配 POLICY_SYSTEM_PROMPT, temperature=0.0）生成回答，返回完整结果字典（refused=False）
-    ans=search_rag_v3(collection_name,query,history)
-    rewritten_query=ans["rewritten_query"]
-    hits=ans["hits"]
-    if hits:
-         if hits[0]["rerank_degraded"]==False and hits[0]["rerank_score"]<min_score  :
-            return {"answer":REFUSAL_MSG,"refused":True,"citations":[],"rewritten_query":rewritten_query,"top_score":hits[0]["rerank_score"]}
-    
-    
+    """低分时禁止模型生成。若能直接定位受支持的条款字段，仅按原文回答。"""
+    ans = search_rag_v3(collection_name, query, history)
+    rewritten_query = ans["rewritten_query"]
+    hits = ans["hits"]
+    top = hits[0] if hits else {}
+    score = top.get("rerank_score")
+    degraded = bool(top.get("rerank_degraded"))
+    low = bool(hits) and not degraded and (score is None or score < min_score)
+    diagnostics = {
+        "rewritten_query": rewritten_query,
+        "top_score": score,
+        "below_threshold": low,
+        "degraded": degraded,
+        "source": ans.get("source", "live"),
+        "hit_ids": [h.get("id") for h in hits],
+        "rrf_ids": ans.get("rrf_ids", []),
+    }
+    if (
+        rewritten_query == query
+        and re.match(r"^(它|这款|已经激活)", query)
+        and not re.search("头显|手机|洗地机|车厘子|牛油果|生鲜|羽绒服|笔记本", query)
+    ):
+        return {
+            **diagnostics,
+            "answer": "请补充商品名称，无法确定时可联系人工核实。",
+            "refused": True,
+            "citations": [],
+            "method": "clarify",
+        }
+    if low or ans.get("offline"):
+        # 低分仍然禁止模型生成。能逐字核对的规则由确定性表格/阈值解析器回答。
+        exact = exact_clause(rewritten_query, hits)
+        if exact:
+            return {**diagnostics, **exact, "refused": False, "method": "exact_clause"}
+    if low or not hits or ans.get("offline"):
+        return {
+            **diagnostics,
+            "answer": REFUSAL_MSG,
+            "refused": True,
+            "citations": [],
+            "method": "refused",
+        }
 
-    if not hits:
-        
-        return {"answer":REFUSAL_MSG,"refused":True,"citations":[],"rewritten_query":rewritten_query}
-   
-    citations=[]
-    context=[]
-    for i in hits:
-        if i["doc_id"] not in citations:
-            citations.append(i["doc_id"])
-        context.append(f"规则编号{i['doc_id']}:\n{i['text']}")
-    line="\n\n".join(context)
-
-    message=[{"role":"system","content":POLICY_SYSTEM_PROMPT},
-              {"role":"user","content":f"请严格依据以下参考资料回答用户问题:\n{line}\n\n用户问题:{rewritten_query}"}]
-
-    try:
-        resp=client.chat.completions.create(model=settings.llm_model,temperature=0.0,messages=message)
-        answer_text=(resp.choices[0].message.content or "").strip()
-        return {"answer":answer_text,"refused":False,"citations":citations,"rewritten_query":rewritten_query,"top_score":hits[0]["rerank_score"]}
-    except Exception as exc:
-        logger.warning(f"network error {exc}")
-        return []
+    citations = list(dict.fromkeys(hit["doc_id"] for hit in hits))
+    messages, public = policy_request(rewritten_query, hits, history=history)
+    headers = {"X-Cache": "policy"} if settings.gateway_url and public else {}
+    raw = client.chat.completions.with_raw_response.create(
+        model=settings.chat_model,
+        temperature=0.0,
+        messages=messages,
+        max_tokens=1024,
+        extra_headers=headers,
+    )
+    answer = raw.parse()
+    record_usage(answer)
+    result = {
+        **diagnostics,
+        "method": "generation",
+        "answer": (answer.choices[0].message.content or "").strip(),
+        "refused": False,
+        "citations": citations,
+        "rewritten_query": rewritten_query,
+        "top_score": hits[0]["rerank_score"],
+    }
+    if settings.gateway_url:
+        result["gateway"] = {
+            "request_id": raw.headers.get("x-request-id"),
+            "route": raw.headers.get("x-route"),
+            "cache": raw.headers.get("x-cache"),
+            "tokens": answer.usage.total_tokens if answer.usage else None,
+        }
+    return result

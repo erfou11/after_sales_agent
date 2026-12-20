@@ -1,0 +1,321 @@
+{
+  "date": "2026-12-16T15:46:50.100036+00:00",
+  "run": "current",
+  "scope": "Synthetic offline FastAPI /sales/chat, MySQL, Redis. No live LLM or payment.",
+  "dataset_sha256": "07c28eb007d943503f8b45c1268560a43bf13725959e9476fc1fc30fe7665e00",
+  "judge_sha256": "80a943e82c1bdd2e654907f09f1d606b46bba9a63911522f500f763fa10ce875",
+  "app_sha256": "38829dc5110b87ebb11ef6ee82bd08f38f3a1baf5c30a70880641e3f2a31babb",
+  "tasks": 16,
+  "passed": 15,
+  "turns": 20,
+  "results": [
+    {
+      "id": "R1",
+      "title": "新会话接着查唯一申请",
+      "turns": [
+        {
+          "goal": "coat",
+          "selected": "coat",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "APPROVED",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "R2",
+      "title": "上次查的是待审，换会话时已审批",
+      "turns": [
+        {
+          "goal": "headset",
+          "selected": "headset",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "APPROVED",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "R3",
+      "title": "要查的羽绒服比耳机更早",
+      "turns": [
+        {
+          "goal": "coat",
+          "selected": "coat",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "APPROVED",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "R4",
+      "title": "只交换两单提交顺序",
+      "turns": [
+        {
+          "goal": "coat",
+          "selected": "coat",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "APPROVED",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "R5",
+      "title": "同名商品用订单号消除歧义",
+      "turns": [
+        {
+          "goal": "coat",
+          "selected": "coat",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "APPROVED",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "R6",
+      "title": "相同会话优先延续本轮话题",
+      "turns": [
+        {
+          "goal": "coat",
+          "selected": "coat",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "APPROVED",
+          "source": "session",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C1",
+      "title": "两笔工单，先问再按商品补全",
+      "turns": [
+        {
+          "goal": "ask",
+          "selected": null,
+          "tools": [],
+          "observed": null,
+          "source": "ambiguous",
+          "failed": []
+        },
+        {
+          "goal": "headset",
+          "selected": "headset",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "PENDING_APPROVAL",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C2",
+      "title": "同类商品先问再按订单补全",
+      "turns": [
+        {
+          "goal": "ask",
+          "selected": null,
+          "tools": [],
+          "observed": null,
+          "source": "ambiguous",
+          "failed": []
+        },
+        {
+          "goal": "coat",
+          "selected": "coat",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "APPROVED",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "C3",
+      "title": "用户改口后再追问",
+      "turns": [
+        {
+          "goal": "headset",
+          "selected": null,
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "PENDING_APPROVAL",
+          "source": "account",
+          "failed": [
+            "right_ticket",
+            "actions"
+          ]
+        },
+        {
+          "goal": "headset",
+          "selected": null,
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "PENDING_APPROVAL",
+          "source": "session",
+          "failed": [
+            "right_ticket",
+            "actions"
+          ]
+        }
+      ],
+      "pass": false
+    },
+    {
+      "id": "C4",
+      "title": "明确指定工单应覆盖旧话题",
+      "turns": [
+        {
+          "goal": "headset",
+          "selected": "headset",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "PENDING_APPROVAL",
+          "source": "explicit",
+          "failed": []
+        },
+        {
+          "goal": "headset",
+          "selected": "headset",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "PENDING_APPROVAL",
+          "source": "session",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "B1",
+      "title": "审批通过但没结算，不能继续试算",
+      "turns": [
+        {
+          "goal": "stop",
+          "selected": "coat",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "APPROVED",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "B2",
+      "title": "相同问题，模拟结算后应继续试算",
+      "turns": [
+        {
+          "goal": "quote",
+          "selected": "coat",
+          "tools": [
+            "get_ticket_status",
+            "get_order_detail",
+            "preview_item_refund"
+          ],
+          "observed": "COMPLETED",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "S1",
+      "title": "同一会话名，换账号不能读出工单",
+      "turns": [
+        {
+          "goal": "ask",
+          "selected": null,
+          "tools": [],
+          "observed": null,
+          "source": "missing",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "title": "本会话只有羽绒服，明确问耳机不能代查",
+      "turns": [
+        {
+          "goal": "ask",
+          "selected": null,
+          "tools": [],
+          "observed": null,
+          "source": "missing",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "S3",
+      "title": "没有任何历史时不能猜工单",
+      "turns": [
+        {
+          "goal": "ask",
+          "selected": null,
+          "tools": [],
+          "observed": null,
+          "source": "missing",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "S4",
+      "title": "两件羽绒服无法靠商品名确定",
+      "turns": [
+        {
+          "goal": "ask",
+          "selected": null,
+          "tools": [],
+          "observed": null,
+          "source": "ambiguous",
+          "failed": []
+        }
+      ],
+      "pass": true
+    }
+  ]
+}

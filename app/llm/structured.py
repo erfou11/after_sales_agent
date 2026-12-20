@@ -3,6 +3,7 @@ from enum import Enum
 from pydantic import BaseModel, Field, ValidationError
 
 from app.config import settings
+from app.sales.trace import record_usage
 from app.llm.client import client
 from app.llm.metrics import track_llm_call
 
@@ -20,6 +21,7 @@ class RouteIntent(str,Enum):
     ORDER_QUERY="ORDER_QUERY"
     APPLY_AFTER_SALE="APPLY_AFTER_SALE"
     CHITCHAT="CHITCHAT"
+    AGENT_LOOP="AGENT_LOOP"
 
 
 
@@ -30,7 +32,7 @@ class RouteIntent(str,Enum):
 #      confidence: float = Field(ge=0.0, le=1.0)  # 限制在 0~1 之间，越界自动触发 ValidationError！
 #      reason: str
 class IntentDecision(BaseModel):
-    intent:RouteIntent=Field(description="分析用户意图")
+    intent:RouteIntent=Field(description="问政策用 POLICY_QA，单独查进度用 ORDER_QUERY，单件退货试算用 APPLY_AFTER_SALE。需要结合工单状态决定是否试算、解释历史退款或比较多件商品时用 AGENT_LOOP。闲聊用 CHITCHAT。")
     order_no:str|None=Field(default=None,description="用户有发送订单编号就填入没有就填None")
     confidence:float=Field(ge=0.0,le=1.0,description="分析出的意图的可信度")
     reason:str=Field(description="申请用户原因",default="")
@@ -53,7 +55,7 @@ def extract_json_object(raw_text:str)->str:
 # async def route_user_intent(query: str, max_retries: int = 2) -> IntentDecision:
 #   - 拼初始 messages（system 说明 4 种 intent 含义并要求只输出包含 intent/order_no/confidence/reason 的 JSON；user 放 query）
 #   - 循环 range(max_retries + 1)（首调 1 次 + 最多重试 2 次 = 共 3 次）：
-#       a. 调 await client.chat.completions.create(model=settings.llm_model, messages=messages, temperature=0)
+#       a. 调 await client.chat.completions.create(model=settings.chat_model, messages=messages, temperature=0)
 #          （注意这里不开 stream=True，用 resp.choices[0].message.content 一次性拿完整文本 raw）
 #       b. try 块里：先调 extract_json_object(raw) 剥壳，再调 IntentDecision.model_validate_json(...) 过安检并返回
 #       c. except (ValueError, ValidationError) as err 块里：
@@ -77,7 +79,8 @@ async def route_user_intent(query:str,max_retries:int=2):
     for attempt in range(max_retries+1):
         
         try:
-            resp= await client.chat.completions.create(model=settings.llm_model,messages=message,temperature=0)
+            resp= await client.chat.completions.create(model=settings.chat_model,messages=message,temperature=0)
+            record_usage(resp)
             raw=resp.choices[0].message.content or ""
             clean=extract_json_object(raw)
             return IntentDecision.model_validate_json(clean)

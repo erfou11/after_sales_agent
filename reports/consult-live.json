@@ -1,0 +1,847 @@
+{
+  "date": "2026-12-16T06:12:38.007835+00:00",
+  "model": "qwen3.8-max-0902",
+  "scope": "Synthetic development cases, one run each. No live payments. Single disables loop routing. Offline is deterministic. Model uses Bailian directly only for tool decisions.",
+  "results": {
+    "single": [
+      {
+        "case": "approved",
+        "pass": false,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": false,
+              "quote": true
+            },
+            "pass": false,
+            "decisions": [],
+            "stop": "SUCCESS",
+            "calls": 0,
+            "tokens": null,
+            "ms": 5,
+            "answer": "工单 [工单]，波司登短款羽绒服-黑色-XL，审批通过。"
+          }
+        ]
+      },
+      {
+        "case": "settled",
+        "pass": false,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": false,
+              "evidence": false,
+              "quote": false
+            },
+            "pass": false,
+            "decisions": [],
+            "stop": "SUCCESS",
+            "calls": 0,
+            "tokens": null,
+            "ms": 4,
+            "answer": "工单 [工单]，波司登短款羽绒服-黑色-XL，COMPLETED。"
+          }
+        ]
+      },
+      {
+        "case": "explain",
+        "pass": false,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": false,
+              "evidence": false,
+              "quote": true
+            },
+            "pass": false,
+            "decisions": [],
+            "stop": "SUCCESS",
+            "calls": 0,
+            "tokens": null,
+            "ms": 4,
+            "answer": "工单 [工单]，波司登短款羽绒服-黑色-XL，COMPLETED。"
+          }
+        ]
+      },
+      {
+        "case": "compare",
+        "pass": false,
+        "turns": [
+          {
+            "tools": [
+              "get_order_detail",
+              "preview_item_refund"
+            ],
+            "checks": {
+              "tools": false,
+              "evidence": false,
+              "quote": false,
+              "two_items": false
+            },
+            "pass": false,
+            "decisions": [],
+            "stop": "SUCCESS",
+            "calls": 0,
+            "tokens": null,
+            "ms": 7,
+            "answer": "保留商品原价 60.00 元，低于 300.00 元，满减失效。剩余实付 250.00 元减去 60.00 元，可退 190.00 元。试算不会提交申请。"
+          }
+        ]
+      },
+      {
+        "case": "clarify",
+        "pass": false,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": false,
+              "evidence": false,
+              "quote": true
+            },
+            "pass": false,
+            "decisions": [],
+            "stop": "SUCCESS",
+            "calls": 0,
+            "tokens": null,
+            "ms": 4,
+            "answer": "工单 [工单]，波司登短款羽绒服-黑色-XL，COMPLETED。"
+          },
+          {
+            "tools": [],
+            "checks": {
+              "tools": false,
+              "evidence": false,
+              "quote": false
+            },
+            "pass": false,
+            "decisions": [],
+            "stop": "REFUSED",
+            "calls": 0,
+            "tokens": null,
+            "ms": 10,
+            "answer": "抱歉，当前售后规则库未查到相关规定，建议转接人工客服核实。"
+          }
+        ]
+      },
+      {
+        "case": "undelivered",
+        "pass": false,
+        "turns": [
+          {
+            "tools": [
+              "get_order_detail",
+              "preview_item_refund"
+            ],
+            "checks": {
+              "tools": false,
+              "evidence": false,
+              "quote": false
+            },
+            "pass": false,
+            "decisions": [],
+            "stop": "SUCCESS",
+            "calls": 0,
+            "tokens": null,
+            "ms": 5,
+            "answer": "实付 90.00 元，扣除已批准或已退的 0.00 元，可退 90.00 元。试算不会提交申请。"
+          }
+        ]
+      },
+      {
+        "case": "timeout",
+        "pass": false,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": false,
+              "evidence": true,
+              "quote": true,
+              "no_guess": true
+            },
+            "pass": false,
+            "decisions": [],
+            "stop": "DENIED",
+            "calls": 0,
+            "tokens": null,
+            "ms": 5,
+            "answer": "工具暂时不可用，请稍后查看进度"
+          }
+        ]
+      },
+      {
+        "case": "denied",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "denied": true
+            },
+            "pass": true,
+            "decisions": [],
+            "stop": "DENIED",
+            "calls": 0,
+            "tokens": null,
+            "ms": 4,
+            "answer": "工单不存在或无权访问"
+          }
+        ]
+      }
+    ],
+    "offline": [
+      {
+        "case": "approved",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true
+            },
+            "pass": true,
+            "decisions": [],
+            "stop": "not_settled",
+            "calls": 0,
+            "tokens": null,
+            "ms": 5,
+            "answer": "波司登短款羽绒服-黑色-XL的申请审批通过，尚未结算。未继续试算。"
+          }
+        ]
+      },
+      {
+        "case": "settled",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status",
+              "get_order_detail",
+              "preview_item_refund"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true
+            },
+            "pass": true,
+            "decisions": [],
+            "stop": "answered",
+            "calls": 0,
+            "tokens": null,
+            "ms": 7,
+            "answer": "波司登短款羽绒服-黑色-XL的申请已结算 190.00 元。纯棉中筒袜-白色-均码：实付 250.00 元，扣除已批准或已退的 190.00 元，可退 60.00 元。仅试算，未提交申请。"
+          }
+        ]
+      },
+      {
+        "case": "explain",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status",
+              "get_order_detail"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true
+            },
+            "pass": true,
+            "decisions": [],
+            "stop": "answered",
+            "calls": 0,
+            "tokens": null,
+            "ms": 5,
+            "answer": "波司登短款羽绒服-黑色-XL的申请已结算 190.00 元。原单商品合计 300.00 元，优惠 50.00 元，实付 250.00 元。没有保存当时的试算明细，无法确认这笔退款的完整计算过程。"
+          }
+        ]
+      },
+      {
+        "case": "compare",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_shipment_status",
+              "get_order_detail",
+              "preview_item_refund",
+              "preview_item_refund"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "two_items": true
+            },
+            "pass": true,
+            "decisions": [],
+            "stop": "answered",
+            "calls": 0,
+            "tokens": null,
+            "ms": 8,
+            "answer": "签收时间为 2026-12-15T06:13:15+00:00。波司登短款羽绒服-黑色-XL：保留商品原价 60.00 元，低于 300.00 元，满减失效。剩余实付 250.00 元减去 60.00 元，可退 190.00 元。纯棉中筒袜-白色-均码：保留商品原价 240.00 元，低于 300.00 元，满减失效。剩余实付 250.00 元减去 240.00 元，可退 10.00 元。以上为分别试算，不可相加，未提交申请。"
+          }
+        ]
+      },
+      {
+        "case": "clarify",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status",
+              "get_order_detail"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true
+            },
+            "pass": true,
+            "decisions": [],
+            "stop": "clarify",
+            "calls": 0,
+            "tokens": null,
+            "ms": 7,
+            "answer": "波司登短款羽绒服-黑色-XL的申请已结算 100.00 元。请确认要试算哪件商品？可选商品有围巾、手套。"
+          },
+          {
+            "tools": [
+              "get_ticket_status",
+              "get_order_detail",
+              "preview_item_refund"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true
+            },
+            "pass": true,
+            "decisions": [],
+            "stop": "answered",
+            "calls": 0,
+            "tokens": null,
+            "ms": 8,
+            "answer": "波司登短款羽绒服-黑色-XL的申请已结算 100.00 元。围巾：商品原价 40.00 元，按原价比例分摊优惠 0.00 元，可退 40.00 元。仅试算，未提交申请。"
+          }
+        ]
+      },
+      {
+        "case": "undelivered",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_shipment_status"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true
+            },
+            "pass": true,
+            "decisions": [],
+            "stop": "not_delivered",
+            "calls": 0,
+            "tokens": null,
+            "ms": 4,
+            "answer": "目前没有签收记录。未满足签收条件，没有试算。"
+          }
+        ]
+      },
+      {
+        "case": "timeout",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status",
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "no_guess": true
+            },
+            "pass": true,
+            "decisions": [],
+            "stop": "timeout",
+            "calls": 0,
+            "tokens": null,
+            "ms": 7,
+            "answer": "工具暂时不可用，无法确认结果。"
+          }
+        ]
+      },
+      {
+        "case": "denied",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "denied": true
+            },
+            "pass": true,
+            "decisions": [],
+            "stop": "denied",
+            "calls": 0,
+            "tokens": null,
+            "ms": 3,
+            "answer": "工单不存在或无权访问"
+          }
+        ]
+      }
+    ],
+    "model": [
+      {
+        "case": "approved",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "native": true
+            },
+            "pass": true,
+            "decisions": [
+              {
+                "allowed": [
+                  "get_ticket_status",
+                  "finish"
+                ],
+                "tokens": 655,
+                "selected": "get_ticket_status",
+                "ms": 3608
+              }
+            ],
+            "stop": "not_settled",
+            "calls": 1,
+            "tokens": 655,
+            "ms": 3618,
+            "answer": "波司登短款羽绒服-黑色-XL的申请审批通过，尚未结算。未继续试算。"
+          }
+        ]
+      },
+      {
+        "case": "settled",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status",
+              "get_order_detail",
+              "preview_item_refund"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "native": true
+            },
+            "pass": true,
+            "decisions": [
+              {
+                "allowed": [
+                  "get_ticket_status",
+                  "finish"
+                ],
+                "tokens": 642,
+                "selected": "get_ticket_status",
+                "ms": 3605
+              },
+              {
+                "allowed": [
+                  "get_order_detail",
+                  "finish"
+                ],
+                "tokens": 853,
+                "selected": "get_order_detail",
+                "ms": 5652
+              },
+              {
+                "allowed": [
+                  "preview_item_refund",
+                  "finish"
+                ],
+                "tokens": 877,
+                "selected": "preview_item_refund",
+                "ms": 4923
+              }
+            ],
+            "stop": "answered",
+            "calls": 3,
+            "tokens": 2372,
+            "ms": 14213,
+            "answer": "波司登短款羽绒服-黑色-XL的申请已结算 190.00 元。纯棉中筒袜-白色-均码：实付 250.00 元，扣除已批准或已退的 190.00 元，可退 60.00 元。仅试算，未提交申请。"
+          }
+        ]
+      },
+      {
+        "case": "explain",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status",
+              "get_order_detail"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "native": true
+            },
+            "pass": true,
+            "decisions": [
+              {
+                "allowed": [
+                  "get_ticket_status",
+                  "finish"
+                ],
+                "tokens": 640,
+                "selected": "get_ticket_status",
+                "ms": 15545
+              },
+              {
+                "allowed": [
+                  "get_order_detail",
+                  "finish"
+                ],
+                "tokens": 730,
+                "selected": "get_order_detail",
+                "ms": 3511
+              }
+            ],
+            "stop": "answered",
+            "calls": 2,
+            "tokens": 1370,
+            "ms": 19072,
+            "answer": "波司登短款羽绒服-黑色-XL的申请已结算 190.00 元。原单商品合计 300.00 元，优惠 50.00 元，实付 250.00 元。没有保存当时的试算明细，无法确认这笔退款的完整计算过程。"
+          }
+        ]
+      },
+      {
+        "case": "compare",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_order_detail",
+              "preview_item_refund",
+              "preview_item_refund",
+              "get_shipment_status"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "two_items": true,
+              "native": true
+            },
+            "pass": true,
+            "decisions": [
+              {
+                "allowed": [
+                  "get_shipment_status",
+                  "get_order_detail",
+                  "finish"
+                ],
+                "tokens": 899,
+                "selected": "get_order_detail",
+                "ms": 8232
+              },
+              {
+                "allowed": [
+                  "get_shipment_status",
+                  "preview_item_refund",
+                  "finish"
+                ],
+                "tokens": 1114,
+                "selected": "preview_item_refund",
+                "ms": 10713
+              },
+              {
+                "allowed": [
+                  "get_shipment_status",
+                  "preview_item_refund",
+                  "finish"
+                ],
+                "tokens": 1007,
+                "selected": "preview_item_refund",
+                "ms": 5147
+              },
+              {
+                "allowed": [
+                  "get_shipment_status",
+                  "finish"
+                ],
+                "tokens": 961,
+                "selected": "get_shipment_status",
+                "ms": 3817
+              }
+            ],
+            "stop": "answered",
+            "calls": 4,
+            "tokens": 3981,
+            "ms": 27938,
+            "answer": "签收时间为 2026-12-15T06:13:15+00:00。波司登短款羽绒服-黑色-XL：保留商品原价 60.00 元，低于 300.00 元，满减失效。剩余实付 250.00 元减去 60.00 元，可退 190.00 元。纯棉中筒袜-白色-均码：保留商品原价 240.00 元，低于 300.00 元，满减失效。剩余实付 250.00 元减去 240.00 元，可退 10.00 元。以上为分别试算，不可相加，未提交申请。"
+          }
+        ]
+      },
+      {
+        "case": "clarify",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status",
+              "get_order_detail"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "native": true
+            },
+            "pass": true,
+            "decisions": [
+              {
+                "allowed": [
+                  "get_ticket_status",
+                  "finish"
+                ],
+                "tokens": 648,
+                "selected": "get_ticket_status",
+                "ms": 3638
+              },
+              {
+                "allowed": [
+                  "get_order_detail",
+                  "finish"
+                ],
+                "tokens": 738,
+                "selected": "get_order_detail",
+                "ms": 3836
+              },
+              {
+                "allowed": [
+                  "ask_item",
+                  "finish"
+                ],
+                "tokens": 797,
+                "selected": "ask_item",
+                "ms": 4650
+              }
+            ],
+            "stop": "clarify",
+            "calls": 3,
+            "tokens": 2183,
+            "ms": 12140,
+            "answer": "波司登短款羽绒服-黑色-XL的申请已结算 100.00 元。请确认要试算哪件商品？可选商品有围巾、手套。"
+          },
+          {
+            "tools": [
+              "get_ticket_status",
+              "get_order_detail",
+              "preview_item_refund"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "native": true
+            },
+            "pass": true,
+            "decisions": [
+              {
+                "allowed": [
+                  "get_ticket_status",
+                  "finish"
+                ],
+                "tokens": 775,
+                "selected": "get_ticket_status",
+                "ms": 6987
+              },
+              {
+                "allowed": [
+                  "get_order_detail",
+                  "finish"
+                ],
+                "tokens": 798,
+                "selected": "get_order_detail",
+                "ms": 4817
+              },
+              {
+                "allowed": [
+                  "preview_item_refund",
+                  "finish"
+                ],
+                "tokens": 787,
+                "selected": "preview_item_refund",
+                "ms": 2823
+              }
+            ],
+            "stop": "answered",
+            "calls": 3,
+            "tokens": 2360,
+            "ms": 14651,
+            "answer": "波司登短款羽绒服-黑色-XL的申请已结算 100.00 元。围巾：商品原价 40.00 元，按原价比例分摊优惠 0.00 元，可退 40.00 元。仅试算，未提交申请。"
+          }
+        ]
+      },
+      {
+        "case": "undelivered",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_shipment_status"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "native": true
+            },
+            "pass": true,
+            "decisions": [
+              {
+                "allowed": [
+                  "get_shipment_status",
+                  "finish"
+                ],
+                "tokens": 800,
+                "selected": "get_shipment_status",
+                "ms": 7040
+              }
+            ],
+            "stop": "not_delivered",
+            "calls": 1,
+            "tokens": 800,
+            "ms": 7046,
+            "answer": "目前没有签收记录。未满足签收条件，没有试算。"
+          }
+        ]
+      },
+      {
+        "case": "timeout",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status",
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "no_guess": true,
+              "native": true
+            },
+            "pass": true,
+            "decisions": [
+              {
+                "allowed": [
+                  "get_ticket_status",
+                  "finish"
+                ],
+                "tokens": 643,
+                "selected": "get_ticket_status",
+                "ms": 3651
+              },
+              {
+                "allowed": [
+                  "get_ticket_status",
+                  "finish"
+                ],
+                "tokens": 646,
+                "selected": "get_ticket_status",
+                "ms": 2802
+              }
+            ],
+            "stop": "timeout",
+            "calls": 2,
+            "tokens": 1289,
+            "ms": 6466,
+            "answer": "工具暂时不可用，无法确认结果。"
+          }
+        ]
+      },
+      {
+        "case": "denied",
+        "pass": true,
+        "turns": [
+          {
+            "tools": [
+              "get_ticket_status"
+            ],
+            "checks": {
+              "tools": true,
+              "evidence": true,
+              "quote": true,
+              "denied": true,
+              "native": true
+            },
+            "pass": true,
+            "decisions": [
+              {
+                "allowed": [
+                  "get_ticket_status",
+                  "finish"
+                ],
+                "tokens": 615,
+                "selected": "get_ticket_status",
+                "ms": 3069
+              }
+            ],
+            "stop": "denied",
+            "calls": 1,
+            "tokens": 615,
+            "ms": 3077,
+            "answer": "工单不存在或无权访问"
+          }
+        ]
+      }
+    ]
+  },
+  "requests": 20
+}

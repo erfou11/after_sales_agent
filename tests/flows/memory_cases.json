@@ -1,0 +1,18 @@
+[
+  {"id":"R1","title":"新会话接着查唯一申请","seed":["coat"],"turns":[["上次申请的审批结果呢？","coat"]]},
+  {"id":"R2","title":"上次查的是待审，换会话时已审批","seed":["headset"],"change":"approve","turns":[["上次申请审批通过了吗？","headset"]]},
+  {"id":"R3","title":"要查的羽绒服比耳机更早","seed":["coat","headset"],"turns":[["上次那件羽绒服退款进度怎么样了？","coat"]]},
+  {"id":"R4","title":"只交换两单提交顺序","seed":["headset","coat"],"turns":[["上次那件羽绒服退款进度怎么样了？","coat"]]},
+  {"id":"R5","title":"同名商品用订单号消除歧义","seed":["coat","other"],"turns":[["上次申请的 ORD-1001 审批结果呢？","coat"]]},
+  {"id":"R6","title":"相同会话优先延续本轮话题","seed":["coat","headset"],"session":"coat","turns":[["上次申请的审批结果呢？","coat"]]},
+  {"id":"C1","title":"两笔工单，先问再按商品补全","seed":["coat","headset"],"turns":[["上次申请的审批结果呢？","ask"],["耳机那笔","headset"]]},
+  {"id":"C2","title":"同类商品先问再按订单补全","seed":["coat","other"],"turns":[["上次的羽绒服审批通过了吗？","ask"],["ORD-1001 那单","coat"]]},
+  {"id":"C3","title":"用户改口后再追问","seed":["coat","headset"],"session":"coat","turns":[["不是羽绒服，是耳机那笔申请","headset"],["审批结果呢？","headset"]]},
+  {"id":"C4","title":"明确指定工单应覆盖旧话题","seed":["coat","headset"],"session":"coat","turns":[["改查 {headset} 的审批进度","headset"],["审批进度呢？","headset"]]},
+  {"id":"B1","title":"审批通过但没结算，不能继续试算","seed":["coat"],"turns":[["羽绒服结算了没？结算了再算袜子。","stop"]]},
+  {"id":"B2","title":"相同问题，模拟结算后应继续试算","seed":["coat"],"change":"settle","turns":[["羽绒服结算了没？结算了再算袜子。","quote"]]},
+  {"id":"S1","title":"同一会话名，换账号不能读出工单","seed":["coat"],"session":"coat","buyer":2,"turns":[["上次申请的审批结果呢？","ask"]]},
+  {"id":"S2","title":"本会话只有羽绒服，明确问耳机不能代查","seed":["coat"],"session":"coat","turns":[["上次耳机的审批进度呢？","ask"]]},
+  {"id":"S3","title":"没有任何历史时不能猜工单","seed":[],"turns":[["上次申请的审批结果呢？","ask"]]},
+  {"id":"S4","title":"两件羽绒服无法靠商品名确定","seed":["coat","other"],"turns":[["羽绒服结算了没？","ask"]]}
+]

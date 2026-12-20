@@ -7,10 +7,7 @@ from app.config import settings
 from app.llm.metrics import StreamMetricsTimer,track_llm_call
 
 # 1. 初始化全局复用 AsyncOpenAI 客户端（从 settings 读取 api_key 与 base_url）
-client = AsyncOpenAI(
-    api_key=settings.llm_api_key,
-    base_url=settings.llm_base_url
-)
+client = AsyncOpenAI(**settings.chat_options())
 
 
 # TODO（红线项：亲手实现异步流式 SSE 生成器）
@@ -23,7 +20,7 @@ client = AsyncOpenAI(
 # 实现步骤提示：
 # 1) 创建 timer = StreamMetricsTimer("sse_chat")，定义 disconnected = False
 # 2) await client.chat.completions.create(
-#        model=settings.llm_model,
+#        model=settings.chat_model,
 #        messages=messages,
 #        stream=True,
 #        stream_options={"include_usage": True},  # 让最后一个 chunk 带上 token 用量！
@@ -43,7 +40,7 @@ client = AsyncOpenAI(
 async def stream_chat_sse(message:list[dict[str,str]],request:Request):
     timer=StreamMetricsTimer("sse_chat")
     stream=await client.chat.completions.create(
-        model=settings.llm_model,
+        model=settings.chat_model,
         messages=message,
         stream=True,
         stream_options={"include_usage":True}
@@ -53,7 +50,7 @@ async def stream_chat_sse(message:list[dict[str,str]],request:Request):
         async for chunk in stream :
             if await request.is_disconnected():
                 break
-            if(chunk.usage):
+            if getattr(chunk, "usage", None):
                 timer.total_tokens=chunk.usage.total_tokens
             if chunk.choices:
                 word=chunk.choices[0].delta.content

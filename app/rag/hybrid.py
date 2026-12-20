@@ -1,9 +1,12 @@
-"""P-D5（升级 V2）：轻量中英文 BM25 稀疏检索 + RRF 倒数秩双路融合（全部亲手实现）。"""
+"""中英文 BM25 关键词检索与 RRF 排名融合。"""
 import math
 import re
 from collections import Counter
 
 from app.rag.store import fetch_all_chunks, search_dense
+
+BM25_K1 = 1.5
+BM25_B = 0.75
 
 
 # TODO: 第 2 步 —— 实现 tokenize(text: str) -> list[str] 与 search_bm25(collection_name: str, query: str, limit: int = 15, only_active: bool = True) -> list[dict]
@@ -23,42 +26,53 @@ def tokenize(text:str)->list[str]:
 
 def search_bm25(collection_name:str,query:str,limit:int=15,only_active:bool=True)->list[dict]:
     chunks=fetch_all_chunks(collection_name=collection_name,only_active=only_active)
-    q=tokenize(query)
-    doc_counters=[]
-    doc_lens=[]
-    df=Counter()
-    for ch in chunks:
-        words=tokenize(ch["text"])
-        cnt=Counter(words)
-        doc_counters.append(cnt)
-        doc_lens.append(len(words))
-        for w in cnt.keys():
-            df[w]+=1
-    n_docs=len(chunks)
-    avg_len=sum(doc_lens)/n_docs
-    scored=[]
-    for i in range(n_docs):
-        score=0.0
-        for  w in q:
-            tf=doc_counters[i].get(w,0)
-            if not tf:
-                continue;
-            else:
-                idf=math.log((n_docs-df[w])/(df[w]+0.5)+1)
-                tf_norm=(tf*2.5)/(0.25+0.75*(doc_lens[i]/avg_len))
-                score+=idf*tf_norm
-        if score>0:
-            item=chunks[i].copy() 
-            item["bm25_score"]=round(score,4)
-            scored.append(item)
-    def get_score(x:dict)->float:
-        return x["bm25_score"]
-    scored.sort(key=get_score,reverse=True)
-    return scored[:limit]
+    return rank_bm25(chunks, query, limit)
 
 
+def rank_bm25(chunks: list[dict], query: str, limit: int = 15) -> list[dict]:
+    """对过滤后的片段计算 Okapi BM25。在线检索与网关离线回放共用此函数。"""
+    query_terms = Counter(tokenize(query))
+    if not chunks or not query_terms or limit <= 0:
+        return []
 
+    term_counts = []
+    lengths = []
+    df = Counter()
+    for chunk in chunks:
+        terms = tokenize(chunk["text"])
+        counts = Counter(terms)
+        term_counts.append(counts)
+        lengths.append(len(terms))
+        df.update(counts.keys())  # 同一个词在一段里出现多次，文档频率仍只加 1。
 
+    n = len(chunks)
+    avg_len = sum(lengths) / n
+    if not avg_len:
+        return []
+
+    # 平滑 IDF，保留查询中重复词的权重。即使所有片段都含该词，也有正分。
+    weights = {
+        term: repetitions * math.log1p((n - df[term] + 0.5) / (df[term] + 0.5))
+        for term, repetitions in query_terms.items()
+    }
+    scored = []
+    for chunk, counts, length in zip(chunks, term_counts, lengths):
+        length_norm = BM25_K1 * (1 - BM25_B + BM25_B * length / avg_len)
+        score = 0.0
+        for term, weight in weights.items():
+            tf = counts[term]
+            if tf:
+                # 分母中的 tf 让重复出现的词每次加分更少。
+                score += weight * tf * (BM25_K1 + 1) / (tf + length_norm)
+        if score > 0:
+            scored.append((score, chunk))
+
+    # RRF 使用名次。先用原始分数排序，再对外展示四位小数。
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    return [
+        {**chunk, "bm25_score": round(score, 4)}
+        for score, chunk in scored[:limit]
+    ]
 
 
 # TODO: 第 3 步 —— 实现 rrf_fuse(dense_hits: list[dict], bm25_hits: list[dict], k: int = 60, top_n: int = 5) -> list[dict] 与 search_hybrid_v2(...)

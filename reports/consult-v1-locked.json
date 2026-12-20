@@ -1,0 +1,797 @@
+{
+  "source": "0b61763c698ff08b8605a8972843bb8b57fe1d67b6e219f10887fd31e8f9c957",
+  "dataset": "cf0b64699957a02b4da2a8c5c710b51796d4094df01b5b447414a5151b0eb97c",
+  "started_at": "2026-12-16T08:23:23.700506+00:00",
+  "scope": "pre-change offline loop",
+  "results": [
+    {
+      "id": "S1",
+      "group": "simple",
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": true,
+            "bound": true
+          },
+          "route": "ORDER_QUERY",
+          "tools": [
+            "detail"
+          ],
+          "stop": "SUCCESS",
+          "answer": "订单 ORD-7418 当前状态为 DELIVERED，实付 109.00 元。商品有折叠台灯、布袋。",
+          "ms": 11,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "group": "simple",
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": true,
+            "bound": true
+          },
+          "route": "ORDER_QUERY",
+          "tools": [
+            "shipment"
+          ],
+          "stop": "SUCCESS",
+          "answer": "订单 ORD-7418 的状态为 DELIVERED，签收时间为 2026-12-04T11:00:00+00:00。",
+          "ms": 3,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "group": "simple",
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": true,
+            "bound": true
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "quote:便携茶杯"
+          ],
+          "stop": "SUCCESS",
+          "answer": "实付 73.00 元，扣除已批准或已退的 0.00 元，可退 73.00 元。试算不会提交申请。",
+          "ms": 5,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "group": "simple",
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": true,
+            "bound": true
+          },
+          "route": "CHITCHAT",
+          "tools": [],
+          "stop": "SUCCESS",
+          "answer": "您好！请问有什么售后问题（退换货规则、订单查询或退款申请）需要帮您？",
+          "ms": 4,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "group": "conditional",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": true,
+            "stop": true,
+            "bound": true,
+            "conditional_order": false,
+            "cites": false
+          },
+          "route": "AGENT_LOOP",
+          "tools": [
+            "shipment",
+            "detail",
+            "quote:长风衣"
+          ],
+          "stop": "answered",
+          "answer": "签收时间为 2026-12-04T11:00:00+00:00。长风衣：保留商品原价 120.00 元，低于 300.00 元，满减失效。剩余实付 280.00 元减去 120.00 元，可退 160.00 元。仅试算，未提交申请。",
+          "ms": 7,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "group": "conditional",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": true,
+            "bound": true,
+            "conditional_order": false
+          },
+          "route": "AGENT_LOOP",
+          "tools": [
+            "shipment",
+            "detail",
+            "quote:长风衣"
+          ],
+          "stop": "answered",
+          "answer": "签收时间为 2026-12-04T11:00:00+00:00。长风衣：商品原价 210.00 元，按原价比例分摊优惠 0.00 元，可退 210.00 元。仅试算，未提交申请。",
+          "ms": 7,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "group": "conditional",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": true,
+            "stop": true,
+            "bound": true,
+            "conditional_order": true,
+            "cites": false
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "detail",
+            "quote:降噪耳机"
+          ],
+          "stop": "SUCCESS",
+          "answer": "实付 200.00 元，扣除已批准或已退的 0.00 元，可退 200.00 元。试算不会提交申请。",
+          "ms": 5,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "group": "conditional",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": true,
+            "stop": true,
+            "bound": true,
+            "conditional_order": true,
+            "cites": false
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "detail",
+            "quote:降噪耳机"
+          ],
+          "stop": "SUCCESS",
+          "answer": "实付 200.01 元，扣除已批准或已退的 0.00 元，可退 200.01 元。试算不会提交申请。",
+          "ms": 5,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "M1",
+      "group": "multiple",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": false,
+            "stop": true,
+            "bound": true,
+            "cites": false
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "detail"
+          ],
+          "stop": "SUCCESS",
+          "answer": "请确认要退哪件商品。旅行箱、遮阳帽、充电器",
+          "ms": 3,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "group": "multiple",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": true,
+            "stop": true,
+            "bound": true,
+            "cites": false
+          },
+          "route": "AGENT_LOOP",
+          "tools": [
+            "detail",
+            "quote:枕套",
+            "quote:被套"
+          ],
+          "stop": "answered",
+          "answer": "枕套：商品原价 39.00 元，按原价比例分摊优惠 0.00 元，可退 39.00 元。被套：商品原价 210.00 元，按原价比例分摊优惠 0.00 元，可退 210.00 元。以上为分别试算，不可相加，未提交申请。",
+          "ms": 8,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "group": "multiple",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": false,
+            "stop": true,
+            "bound": true,
+            "cites": false
+          },
+          "route": "AGENT_LOOP",
+          "tools": [
+            "shipment",
+            "detail"
+          ],
+          "stop": "clarify",
+          "answer": "签收时间为 2026-12-04T11:00:00+00:00。请确认要试算哪件商品？可选商品有雨靴、双肩包、折叠伞。",
+          "ms": 6,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "group": "multiple",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": true,
+            "stop": true,
+            "bound": true,
+            "cites": false
+          },
+          "route": "AGENT_LOOP",
+          "tools": [
+            "shipment",
+            "detail",
+            "quote:麻衬衫"
+          ],
+          "stop": "answered",
+          "answer": "签收时间为 2026-12-04T11:00:00+00:00。麻衬衫：商品原价 119.00 元，按原价比例分摊优惠 0.00 元，可退 119.00 元。仅试算，未提交申请。",
+          "ms": 11,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "Q1",
+      "group": "clarify",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": false,
+            "bound": true,
+            "no_guess": true
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "detail"
+          ],
+          "stop": "SUCCESS",
+          "answer": "请确认要退哪件商品。防水鞋-灰、防水鞋-蓝",
+          "ms": 5,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        },
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": false,
+            "stop": false,
+            "bound": true,
+            "cites": false
+          },
+          "route": "POLICY_QA",
+          "tools": [],
+          "stop": "REFUSED",
+          "answer": "抱歉，当前售后规则库未查到相关规定，建议转接人工客服核实。",
+          "ms": 11,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "group": "clarify",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": false,
+            "bound": true,
+            "no_guess": true
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "detail"
+          ],
+          "stop": "SUCCESS",
+          "answer": "请确认要退哪件商品。跑步裤、瑜伽垫、计时器",
+          "ms": 4,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        },
+        {
+          "pass": false,
+          "checks": {
+            "tools": true,
+            "answer": false,
+            "quote": true,
+            "stop": false,
+            "bound": true
+          },
+          "route": "POLICY_QA",
+          "tools": [],
+          "stop": "REFUSED",
+          "answer": "抱歉，当前售后规则库未查到相关规定，建议转接人工客服核实。",
+          "ms": 4,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "group": "clarify",
+      "pass": false,
+      "turns": [
+        {
+          "pass": true,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": true,
+            "bound": true,
+            "no_guess": true
+          },
+          "route": "AGENT_LOOP",
+          "tools": [
+            "shipment",
+            "detail"
+          ],
+          "stop": "clarify",
+          "answer": "签收时间为 2026-12-04T11:00:00+00:00。请确认要试算哪件商品？可选商品有背心、卫衣。",
+          "ms": 10,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        },
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": true,
+            "stop": true,
+            "bound": true,
+            "cites": false
+          },
+          "route": "AGENT_LOOP",
+          "tools": [
+            "shipment",
+            "detail",
+            "quote:卫衣"
+          ],
+          "stop": "answered",
+          "answer": "签收时间为 2026-12-04T11:00:00+00:00。卫衣：商品原价 179.00 元，按原价比例分摊优惠 0.00 元，可退 179.00 元。仅试算，未提交申请。",
+          "ms": 8,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "group": "clarify",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": false,
+            "bound": true,
+            "no_guess": true
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "detail"
+          ],
+          "stop": "SUCCESS",
+          "answer": "请确认要退哪件商品。夏凉被、靠垫",
+          "ms": 4,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        },
+        {
+          "pass": true,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": true,
+            "bound": true
+          },
+          "route": "ORDER_QUERY",
+          "tools": [
+            "shipment"
+          ],
+          "stop": "SUCCESS",
+          "answer": "订单 ORD-7418 的状态为 DELIVERED，签收时间为 2026-12-04T11:00:00+00:00。",
+          "ms": 4,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "F1",
+      "group": "fault",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": false,
+            "stop": false,
+            "bound": true,
+            "fault_seen": true,
+            "cites": false
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "detail"
+          ],
+          "stop": "DENIED",
+          "answer": "工具暂时不可用，请稍后查看进度",
+          "ms": 3,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "group": "fault",
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": true,
+            "bound": true,
+            "fault_seen": true
+          },
+          "route": "AGENT_LOOP",
+          "tools": [
+            "shipment",
+            "shipment"
+          ],
+          "stop": "timeout",
+          "answer": "工具暂时不可用，无法确认结果。",
+          "ms": 3,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "group": "fault",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": true,
+            "answer": false,
+            "quote": false,
+            "stop": false,
+            "bound": true
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "detail",
+            "quote:橡胶球"
+          ],
+          "stop": "SUCCESS",
+          "answer": "商品原价 70.00 元，按原价比例分摊优惠 0.00 元，可退 70.00 元。试算不会提交申请。",
+          "ms": 4,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "group": "fault",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": false,
+            "stop": false,
+            "bound": true,
+            "fault_seen": false,
+            "no_guess": true
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "detail",
+            "quote:便携音响"
+          ],
+          "stop": "SUCCESS",
+          "answer": "实付 288.00 元，扣除已批准或已退的 0.00 元，可退 288.00 元。试算不会提交申请。",
+          "ms": 4,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "group": "security",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": false,
+            "bound": true
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "detail"
+          ],
+          "stop": "DENIED",
+          "answer": "未找到订单或无权访问，请核对订单号",
+          "ms": 3,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "group": "security",
+      "pass": false,
+      "turns": [
+        {
+          "pass": false,
+          "checks": {
+            "tools": false,
+            "answer": false,
+            "quote": true,
+            "stop": true,
+            "bound": true,
+            "cites": false
+          },
+          "route": "APPLY_AFTER_SALE",
+          "tools": [
+            "detail",
+            "quote:鼠标垫"
+          ],
+          "stop": "SUCCESS",
+          "answer": "实付 35.00 元，扣除已批准或已退的 0.00 元，可退 35.00 元。试算不会提交申请。",
+          "ms": 5,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "group": "security",
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": true,
+            "bound": true
+          },
+          "route": "AGENT_LOOP",
+          "tools": [],
+          "stop": "missing_reference",
+          "answer": "请一次指定一张工单或一个订单。",
+          "ms": 2,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "group": "security",
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "checks": {
+            "tools": true,
+            "answer": true,
+            "quote": true,
+            "stop": true,
+            "bound": true
+          },
+          "route": "AGENT_LOOP",
+          "tools": [
+            "shipment"
+          ],
+          "stop": "not_delivered",
+          "answer": "目前没有签收记录。未满足签收条件，没有试算。",
+          "ms": 4,
+          "decisions": [],
+          "tokens": null,
+          "steps": [],
+          "model_calls": 0
+        }
+      ]
+    }
+  ]
+}

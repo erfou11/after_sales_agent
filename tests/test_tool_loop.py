@@ -93,6 +93,8 @@ def test_max_steps_circuit_breaker(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_live_qwen_queries_mysql_two_steps() -> None:
     """真刀真枪端到端验证：通义千问自主连调两步本地 MySQL（先查订单再查明细）并汇总回答。"""
-    answer = run_async(run_agent("请帮我查一下订单 ORD-1001 实付了多少钱，以及里面具体买了哪几件商品？"))
+    from app.mcp_tools.after_sales_server import buyer_context
+    with buyer_context(1):
+        answer = run_async(run_agent("请帮我查一下订单 ORD-1001 实付了多少钱，以及里面具体买了哪几件商品？"))
     print(f"\n[千问真实查库回复]: {answer}")
     assert "250" in answer and "羽绒服" in answer

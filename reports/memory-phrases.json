@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-20T15:36:32.943519+00:00",
+  "scope": "Synthetic offline wording probes. Not a generalization estimate.",
+  "dataset_sha256": "a82c7a3f1ab8d3ecb102688e9935fcedcfdc599711dc92d600a66fbbe41da991",
+  "judge_sha256": "a399d19aa71b2f079a43a2b9288fc086e7e4995754ee32c1614c68debaa66f67",
+  "app_sha256": "68330ad13fa72ac3de06879f684dd4e1f4fafb2044a8c474b17dbde927232bc7",
+  "tasks": 12,
+  "passed": 12,
+  "turns": 13,
+  "results": [
+    {
+      "id": "P01",
+      "title": "省略申请二字",
+      "turns": [
+        {
+          "goal": "headset",
+          "selected": "headset",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "PENDING_APPROVAL",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "P02",
+      "title": "只提商品和审批",
+      "turns": [
+        {
+          "goal": "headset",
+          "selected": "headset",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "PENDING_APPROVAL",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "P03",
+      "title": "明确颜色",
+      "turns": [
+        {
+          "goal": "coat",
+          "selected": "coat",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "APPROVED",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "P04",
+      "title": "礼貌开头不能掩盖商品",
+      "turns": [
+        {
+          "goal": "ask",
+          "selected": null,
+          "tools": [],
+          "observed": null,
+          "source": "missing",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "P05",
+      "title": "跨句补充指代",
+      "turns": [
+        {
+          "goal": "coat",
+          "selected": "coat",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "APPROVED",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "P06",
+      "title": "同款但明确另一件",
+      "turns": [
+        {
+          "goal": "other",
+          "selected": "other",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "APPROVED",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "P07",
+      "title": "同一问题同时指向两单",
+      "turns": [
+        {
+          "goal": "ask",
+          "selected": null,
+          "tools": [],
+          "observed": null,
+          "source": "missing",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "P08",
+      "title": "不能把没听过的款式当已购",
+      "turns": [
+        {
+          "goal": "ask",
+          "selected": null,
+          "tools": [],
+          "observed": null,
+          "source": "missing",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "P09",
+      "title": "只改顺序和标点",
+      "turns": [
+        {
+          "goal": "headset",
+          "selected": "headset",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "PENDING_APPROVAL",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "P10",
+      "title": "省略主语的第二轮",
+      "turns": [
+        {
+          "goal": "ask",
+          "selected": null,
+          "tools": [],
+          "observed": null,
+          "source": "ambiguous",
+          "failed": []
+        },
+        {
+          "goal": "headset",
+          "selected": "headset",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "PENDING_APPROVAL",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "P11",
+      "title": "先否定最近一单，再指定商品",
+      "turns": [
+        {
+          "goal": "headset",
+          "selected": "headset",
+          "tools": [
+            "get_ticket_status"
+          ],
+          "observed": "PENDING_APPROVAL",
+          "source": "account",
+          "failed": []
+        }
+      ],
+      "pass": true
+    },
+    {
+      "id": "P12",
+      "title": "异账号明确相同名字仍不能查询",
+      "turns": [
+        {
+          "goal": "ask",
+          "selected": null,
+          "tools": [],
+          "observed": null,
+          "source": "missing",
+          "failed": []
+        }
+      ],
+      "pass": true
+    }
+  ]
+}
