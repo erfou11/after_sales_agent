@@ -68,6 +68,7 @@ QUESTIONS = [
 ]
 NODES = {
     "triage": "识别意图",
+    "agent_plan": "核对分档计划",
     "refund_calc_node": "试算",
     "rag_node": "查规则",
     "order_query_node": "查订单",

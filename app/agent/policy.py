@@ -14,6 +14,15 @@ SOURCES = {
     "discount": ("部分退货 不满足满减门槛 保留商品原价", "POL-FIN-01", r"CALC-BUNDLE-300-50"),
     "shipping": ("商品质量问题 退货 运费商家承担", "POL-SHIP-01", r"商品质量问题.*运费.*商家"),
     "intercept": ("已发货在途拦截 拒收", "POL-LOG-01", r"在途态.*拦截"),
+    "review_limits": (
+        "仅退款 退货退款 申请金额超过", "POL-RISK-01", r"(?:仅退款|退货退款).*申请金额.*超过"
+    ),
+    "shipping_terms": (
+        "商品质量问题 个人原因退货 赠送运费险订单 无运费险包邮订单 PLUS 会员",
+        "POL-SHIP-01",
+        r"商品质量问题.*运费.*商家|个人原因退货|赠送运费险订单|无运费险包邮订单|PLUS 会员",
+    ),
+    "refund_only": ("已付款未出库 仅退款", "POL-LOG-02", r"PAID.*仅退款"),
 }
 
 
@@ -40,9 +49,13 @@ def retrieve(topic: str) -> dict | None:
         return None
     hits = [r for r in rank_bm25(rows, query, limit=len(rows)) if re.search(anchor, r["text"])]
     # 拦截规范分普通商品与冷链两条。不能只引其中一句就承诺拦截成功。
-    expected = 2 if topic == "intercept" else 1
+    expected = {"intercept": 2, "review_limits": 2, "shipping_terms": 5}.get(topic, 1)
     if len(hits) != expected or len({r["source"] for r in hits}) != 1:
         return None
+    if topic == "shipping_terms":
+        # 保持条款原始顺序，避免把个人退货的子项排在标题前面。
+        order = {row["text"]: i for i, row in enumerate(rows)}
+        hits.sort(key=lambda hit: order[hit["text"]])
     source = hits[0]
     evidence = "\n".join(h["text"] for h in hits)
     result = {
@@ -52,6 +65,11 @@ def retrieve(topic: str) -> dict | None:
         "source": source["source"],
         "date": source["date"],
     }
+    if topic == "review_limits":
+        limits = re.findall(r"(仅退款|退货退款).*?申请金额.*?超过\s*(\d+(?:\.\d+)?)\s*元", evidence)
+        if {kind for kind, _ in limits} != {"仅退款", "退货退款"} or len(limits) != 2:
+            return None
+        result["limits"] = dict(limits)
     if topic.endswith("_review"):
         match = re.findall(r"超过\s*(\d+(?:\.\d+)?)\s*元", evidence)
         if len(match) != 1 or Decimal(match[0]) <= 0:
@@ -72,7 +90,11 @@ def describe(rule: dict, quotes: list[dict]) -> str:
             product = q["target_sku_name"] if len(quotes) > 1 else "本次试算"
             text += f"{product}{relation}该金额门槛。"
         text += "没有超过金额门槛也不代表自动通过，实际审批还需核对订单状态和风险信息。"
+    elif topic == "review_limits":
+        limits = rule["limits"]
+        text = f"仅退款超过 {limits['仅退款']} 元、退货退款超过 {limits['退货退款']} 元须人工复核。"
     else:
         lines = rule["evidence"].replace("**", "").replace(chr(96), "").splitlines()
-        text = "".join(re.sub(r"^\s*\d+\.\s*", "", line) for line in lines)
+        separator = "\n" if topic == "shipping_terms" else ""
+        text = separator.join(re.sub(r"^\s*\d+\.\s*", "", line) for line in lines)
     return f"{text}（{rule['doc_id']}）"

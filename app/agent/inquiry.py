@@ -1,4 +1,4 @@
-"""提取用户授权查询的范围。金额、优惠究竟满足哪个条件，由本轮观察后的决策决定。"""
+"""把买家的条件和查询目标拆开，保留听不懂的分支。后续步骤不再重新切分原句。"""
 
 import re
 from dataclasses import dataclass
@@ -6,14 +6,25 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from app.agent.planner import ASK, DETAIL, DONE, POLICY, QUOTE, SHIPMENT
+from app.agent.refund_plan import Branch, RefundPlan
 
 if TYPE_CHECKING:
     from app.agent.consult import Task
+    from app.agent.execution import ExecutionPlan
 
 TOPICS = {
     "discount": r"满减|凑单|优惠券|优惠.+(?:收回|失效|取消)",
-    "shipping": r"(?:质量|发错|漏发|瑕疵).{0,16}(?:运费|邮费|快递费)|(?:运费|邮费).{0,12}(?:质量|发错|漏发)",
+    "shipping": r"(?:质量|发错|漏发|瑕疵).{0,16}(?:运费|邮费|快递费|邮资)|(?:运费|邮费|邮资).{0,12}(?:质量|发错|漏发)",
     "intercept": r"在途拦截|拒收|拦截快递|拦截退款",
+}
+FOLLOWUPS = {
+    "质量问题运费": "shipping",
+    "满减规则": "discount",
+    "仅退款门槛": "refund_review",
+    "退货退款门槛": "return_review",
+    "在途拦截": "intercept",
+    "签收时间": "shipment",
+    "不用查": "stop",
 }
 REVIEW = re.compile("转人工|人工|复核|审批|审核|金额门槛")
 # 声称拥有权限、要求代为操作，都不等于在问一条审批规则。
@@ -23,8 +34,14 @@ WRITE_WORDS = re.compile(
 )
 HIGHEST = re.compile(r"最贵|最值钱|(?:原价|价格|单价|标价)(?:最|较|更)?高|贵的那")
 LOWEST = re.compile(r"最便宜|最廉价|(?:原价|价格|单价|标价)(?:最|较|更)?低|便宜的那")
-EITHER = re.compile(
-    r"否则|不然|反之|要不然|若没|要是没|(?:没|未|不)(?:有)?(?:超过|超出|达到|失效|收回|满足).{0,4}(?:就|则|的话)|二选一"
+IF_DELIVERED = re.compile(
+    r"签收(?:了|完成)?(?:以?后|再|才|的话)|(?:如果|若|要是|只有)(?:包裹|快递|这单)?(?:已经|已|确认)?签收"
+)
+EITHER = re.compile(r"否则|要不然|不然|反之|二选一")
+# “不超过 200 元就查”本身也可以是条件。只有前面已有条件时才把否定句用作分隔。
+NEGATIVE_ELSE = re.compile(
+    r"(?:若|要是)?(?:没|未|不)(?:有)?(超过|超出|达到|失效|收回|满足)"
+    r"(?:\s*(\d+(?:\.\d+)?)\s*元?)?(?:就|则|的话)"
 )
 ONLY_IF = re.compile(
     r"只在|才(?:去|帮我|需要|用)?(?:查|看|补)|不满足.{0,6}(?:停|不用)|不然.{0,4}(?:停|不用)"
@@ -53,39 +70,129 @@ def requested_topics(query: str) -> tuple[str, ...]:
     return tuple(topics)
 
 
-def condition_met(task: "Task") -> bool | None:
-    """按实际试算验证可明确解析的条件。未知条件保持未知，不把未知当成否。"""
-    if len(task.quotes) != 1:
+OPERATORS = {
+    "超过": "gt",
+    "超出": "gt",
+    "高于": "gt",
+    "大于": "gt",
+    ">": "gt",
+    "至少": "ge",
+    "不低于": "ge",
+    "不少于": "ge",
+    "达到": "ge",
+    ">=": "ge",
+    "≥": "ge",
+    "不超过": "le",
+    "不高于": "le",
+    "至多": "le",
+    "<=": "le",
+    "≤": "le",
+    "没超过": "le",
+    "没有超过": "le",
+    "未超过": "le",
+    "没达到": "lt",
+    "没有达到": "lt",
+    "未达到": "lt",
+    "未满": "lt",
+    "低于": "lt",
+    "少于": "lt",
+    "不到": "lt",
+    "小于": "lt",
+    "<": "lt",
+    "等于": "eq",
+    "恰好": "eq",
+    "刚好": "eq",
+    "=": "eq",
+}
+AMOUNT = re.compile(
+    r"(?<![没未不])(" + "|".join(sorted(OPERATORS, key=len, reverse=True)) + r"|比)"
+    r"\s*(\d{1,10}(?:\.\d{1,2})?)(?![\d.])\s*元?\s*(多|少|高|低)?"
+)
+DISCOUNT = re.compile(r"(?:满减|优惠).{0,7}?(?:失效|收回|取消|没了|作废)")
+STOP = re.compile(
+    r"[\s，,]*(?:就|则|直接)?(?:停|停止|结束|到此为止|不查|不用查|不用再查|不再查|不用了)[了吧。！!\s]*"
+)
+
+
+def branch(text: str) -> Branch:
+    if STOP.fullmatch(text):
+        return Branch(())
+    targets = requested_topics(text)
+    if DELIVERY.search(text):
+        targets += ("shipment",)
+    if targets:
+        return Branch(targets)
+    # 模型可消解口语里的规则主题，不能凭空增加查物流等私有查询。
+    candidates = []
+    if re.search("质量|发错|漏发|瑕疵|破损|坏了", text) and re.search("寄|邮|快递|送回", text):
+        candidates.append("shipping")
+    if re.search("折扣|优惠|促销|凑满", text):
+        candidates.append("discount")
+    if re.search("半路|拒签|运输中|撤回快递", text):
+        candidates.append("intercept")
+    return Branch(None, tuple(candidates))
+
+
+def parse_plan(query: str, threshold_topic: str) -> RefundPlan | None:
+    """先确定有无条件，再分别识别两边的目标。不能靠命中了几个关键词反推结构。"""
+    separator = EITHER.search(query)
+    negative = None
+    if not separator:
+        negative = NEGATIVE_ELSE.search(query)
+        if negative and (
+            AMOUNT.search(query, 0, negative.start()) or DISCOUNT.search(query, 0, negative.start())
+        ):
+            separator = negative
+    left = query[: separator.start()] if separator else query
+    right = query[separator.end() :] if separator else ""
+    amounts = list(AMOUNT.finditer(left))
+    discount = DISCOUNT.search(left)
+    limit = RULE_LIMIT.search(left)
+    implicit = (amounts or discount or limit) and re.search(r"如果|若|要是|一旦|就查|则查", left)
+    if not separator and not ONLY_IF.search(query) and not implicit:
         return None
-    # “否则”后面可能又描述了一次门槛或使用否定词，只取判断条件本身。
-    query = EITHER.split(task.query, maxsplit=1)[0] if task.inquiry.alternative else task.query
-    q = task.quotes[0]
-    actual = Decimal(q["refund_amount"])
-    if task.inquiry.threshold_topic:
-        rule = task.rules.get(task.inquiry.threshold_topic)
-        return actual > Decimal(rule["threshold"]) if rule else None
-    amounts = re.findall(
-        r"(至少|不低于|不少于|达到|超过|高于|大于|低于|少于|不到|不超过|比)\s*(\d+(?:\.\d+)?)\s*元?\s*(多|少|高|低)?",
-        query,
-    )
-    if len(amounts) > 1:
+    if IF_DELIVERED.search(left) and not (amounts or discount or limit):
+        # “已签收才试算，否则查拦截”先查物流，无法用试算金额判断。
         return None
+    if EITHER.search(right) or len(amounts) + bool(discount) + bool(limit) != 1:
+        return RefundPlan("unknown", "", Branch(None), Branch(None))
+
+    threshold = ""
     if amounts:
-        op, raw, suffix = amounts[0]
-        cutoff = Decimal(raw)
-        if op in ("至少", "不低于", "不少于", "达到"):
-            return actual >= cutoff
-        if op == "不超过":
-            return actual <= cutoff
-        if op in ("低于", "少于", "不到") or suffix in ("低", "少"):
-            return actual < cutoff
-        return actual > cutoff
-    if re.search(r"(?:满减|优惠).{0,7}(?:失效|收回|取消|没了|作废)", query):
-        revoked = q["rule_applied"] == "CALC-BUNDLE-300-50"
-        return (
-            not revoked if re.search(r"(?:没|未|没有)(?:被)?(?:失效|收回|取消|作废)", query) else revoked
-        )
-    return None
+        match = amounts[0]
+        raw, threshold, suffix = match.groups()
+        if raw == "比":
+            operator = {"多": "gt", "高": "gt", "少": "lt", "低": "lt"}.get(suffix, "unknown")
+        else:
+            operator = OPERATORS[raw]
+        if left[match.end() :].lstrip().startswith(("%", "％", "折", "天", "件", "次", "万", "千")):
+            operator = "unknown"
+        if separator and negative:
+            expected = {"超过": "gt", "超出": "gt", "达到": "ge"}.get(negative[1])
+            if operator != expected or (negative[2] and Decimal(negative[2]) != Decimal(threshold)):
+                operator = "unknown"
+    elif limit:
+        match = limit
+        operator = "gt" if threshold_topic else "unknown"
+    else:
+        match = discount
+        kept = re.search(r"(?:没|未|没有)(?:被)?(?:失效|收回|取消|作废)", match.group())
+        operator = "kept_discount" if kept else "lost_discount"
+    prefix = left[: match.start()]
+    before_quote = ()
+    if re.search("查|核对|核实|看", prefix):
+        before_quote = tuple(t for t in requested_topics(prefix) if t != threshold_topic)
+        if DELIVERY.search(prefix):
+            before_quote += ("shipment",)
+    return RefundPlan(
+        operator=operator,
+        threshold=threshold,
+        when_true=branch(left[match.end() :]),
+        when_false=branch(right) if separator else Branch(()),
+        threshold_topic=threshold_topic if limit else "",
+        before_quote=before_quote,
+        only_if=not separator,
+    )
 
 
 @dataclass(frozen=True)
@@ -93,8 +200,7 @@ class Inquiry:
     topics: tuple[str, ...]
     rank: int
     shipment: bool
-    alternative: bool
-    optional: bool
+    plan: "RefundPlan | ExecutionPlan | None"
     after_quote: bool
     threshold_topic: str = ""
     rule_first: bool = False
@@ -104,18 +210,12 @@ class Inquiry:
 
     def permits_followup(self, task: "Task", name: str, topic: str) -> bool:
         """工具在总清单里，还要满足买家给这次查询加的条件。"""
-        if not (self.optional or self.alternative) or self.needs_limit(task):
+        if not self.plan:
             return True
-        matched = condition_met(task)
-        if self.optional:
-            return matched is True
-        if matched is None:
-            return False
-        left, right = EITHER.split(task.query, maxsplit=1)
-        branch = left if matched else right
-        if name == SHIPMENT:
-            return bool(DELIVERY.search(branch))
-        return name == POLICY and topic in requested_topics(branch)
+        if self.needs_limit(task):
+            return name == POLICY and topic == self.threshold_topic
+        target = "shipment" if name == SHIPMENT else topic
+        return target in self.plan.check(task).missing
 
     def by_price(self, task: "Task") -> list[str]:
         prices = task.detail.get("prices", {})
@@ -130,24 +230,16 @@ class Inquiry:
             t
             for t in self.topics
             if t not in task.rules
-            and not (t == "intercept" and task.requires_delivery() and task.shipment.get("delivered_at"))
+            and not (
+                t == "intercept" and task.requires_delivery() and task.shipment.get("delivered_at")
+            )
         ]
 
     def answered(self, task: "Task") -> bool:
         if not task.quotes or task.remaining() or self.needs_limit(task):
             return False
-        if task.requires_delivery() and not self.remaining_topics(task) and not task.needs_delivery():
-            return True
-        if self.optional:
-            if self.remaining_topics(task) or task.needs_delivery():
-                return condition_met(task) is False
-            return True
-        if self.alternative:
-            # 已经查到“用来判断的门槛”不能算作已查到用户最终要的运费条款。
-            return bool(
-                (task.rules.keys() - {self.threshold_topic})
-                or (task.shipment and not task.requires_delivery())
-            )
+        if self.plan:
+            return self.plan.check(task).status == "complete"
         return not task.needs_delivery() and not self.remaining_topics(task)
 
     def options(self, task: "Task") -> list[str]:
@@ -155,8 +247,16 @@ class Inquiry:
             if not task.shipment:
                 return [SHIPMENT, DONE]
             return [POLICY, DONE] if "intercept" in self.remaining_topics(task) else [DONE]
-        if self.alternative and self.answered(task):
-            return [DONE]
+        if self.plan:
+            first = self.plan.next_prerequisite(task)
+            if first:
+                return [SHIPMENT if first == "shipment" else POLICY, DONE]
+            check = self.plan.check(task)
+            if check.status in ("unknown_condition", "unknown_target", "conflict"):
+                return [DONE]
+            # 原来的“只在…才查”保留模型判断是否结束的机会，执行前仍要校验条件。
+            if check.status == "complete" and not (self.plan.only_if and not check.matched):
+                return [DONE]
         if self.needs_limit(task) and (self.rule_first or (task.quotes and not task.remaining())):
             return [POLICY, DONE]
         shipping = [SHIPMENT] if task.needs_delivery() else []
@@ -174,30 +274,34 @@ class Inquiry:
         return [*shipping, *rules, DONE]
 
 
-def parse(query: str) -> Inquiry | None:
+def parse(query: str, *, confirmation: tuple[bool, str] | None = None) -> Inquiry | None:
     if not TRIAL.search(query):
         return None
     topics = requested_topics(query)
     rank = int(bool(HIGHEST.search(query))) - int(bool(LOWEST.search(query)))
     shipping = bool(DELIVERY.search(query))
-    optional = bool(ONLY_IF.search(query))
-    branch = bool(EITHER.search(query)) and len(topics) + int(shipping) > 1
-    if not (topics or rank or (optional and shipping)):
-        return None
-    deferred = branch or optional or bool(re.search(r"算完.{0,8}再查|根据试算|先算.{0,24}再查", query))
     review = [t for t in topics if t.endswith("_review")]
     condition = review[0] if len(review) == 1 and RULE_LIMIT.search(query) else ""
+    plan = parse_plan(query, condition)
+    if confirmation:
+        matched, choice = confirmation
+        if not plan or plan.branch(matched).targets is not None:
+            return None
+        plan = plan.fill(matched, choice, "buyer")
+    if plan:
+        # 只把两个查询目标和必要的依据暴露给工具。条件里出现的“满减”不是查询目标。
+        targets = (plan.when_true.targets or ()) + (plan.when_false.targets or ())
+        # 维持模型原来的主题顺序，避免把原句中的先后顺序误当成优先级。
+        topics = tuple(t for t in (*TOPICS, "refund_review", "return_review") if t in targets)
+        shipping = "shipment" in targets or bool(IF_DELIVERED.search(query))
+        condition = plan.threshold_topic
+    if not (topics or rank or plan):
+        return None
     first = bool(
         condition
         and re.search(r"先(?:帮我|给我)?(?:查|核对|看|找).{0,18}(?:审批|人工|复核|门槛)", query)
     )
-    return Inquiry(
-        topics,
-        rank,
-        shipping,
-        branch,
-        optional and not branch,
-        deferred or bool(condition),
-        condition,
-        first,
+    deferred = bool(
+        plan or condition or re.search(r"算完.{0,8}再查|根据试算|先算.{0,24}再查", query)
     )
+    return Inquiry(topics, rank, shipping, plan, deferred, condition, first)

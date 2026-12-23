@@ -158,6 +158,9 @@ def route_after_triage(state: AfterSaleState) -> str:
     if state["steps"] >= MAX_GRAPH_STEPS:
         return "human_escalate"
     if state["intent"] == "AGENT_LOOP" and state.get("preview_only") and state.get("consult"):
+        task = state["consult"]
+        if task.goal == "plan" and not task.blocked:
+            return "agent_plan"
         return "agent_decide"
     if state["intent"] == "POLICY_QA":
         return "rag_node"
@@ -262,11 +265,15 @@ def build_after_sales_graph(*, checkpoint=True):
     workflow.add_node("human_approval", human_approval_node)
     workflow.add_node("chitchat_node", chitchat_node)
     workflow.add_node("human_escalate", human_escalate_node)
+    workflow.add_node("agent_plan", loop.plan_consultation)
     workflow.add_node("agent_decide", loop.decide)
     workflow.add_node("agent_tool", loop.observe_tool)
 
     workflow.set_entry_point("triage")
     workflow.add_conditional_edges("triage", route_after_triage)
+    workflow.add_conditional_edges(
+        "agent_plan", lambda s: END if s.get("agent") else "agent_decide"
+    )
     # 每次选一步。查询结果回到决策节点，失败或已回答时立即停止。
     workflow.add_conditional_edges(
         "agent_decide", lambda s: "agent_tool" if s.get("action") else END

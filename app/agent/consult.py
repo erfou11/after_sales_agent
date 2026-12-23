@@ -3,8 +3,8 @@
 import re
 from dataclasses import dataclass, field
 
-from app.agent import inquiry, policy
-from app.agent.inquiry import Inquiry
+from app.agent import execution, inquiry, policy
+from app.agent.inquiry import IF_DELIVERED, Inquiry
 from app.agent.planner import (
     ASK,
     DETAIL,
@@ -32,9 +32,6 @@ EXPLAIN = re.compile(r"为什么|怎么算的|怎么退的|怎么算出|解释|�
 WANTS_QUOTE = re.compile(r"试算|估算|算算|再算|退多少|能退|退多少钱|可退|能拿回|算一下")
 OTHER = re.compile(r"另一件|另外一件|剩下的|剩余的|其他商品")
 SHIPPING = re.compile(r"物流|签收|快递|发货")
-IF_DELIVERED = re.compile(
-    r"签收(?:了|完成)?(?:以?后|再|才|的话)|(?:如果|若|要是|只有)(?:包裹|快递|这单)?(?:已经|已|确认)?签收"
-)
 STATUS = {
     "PENDING_APPROVAL": "待人工审批，尚未结算",
     "APPROVED": "审批通过，尚未结算",
@@ -63,6 +60,12 @@ class Task:
     inquiry: Inquiry | None = None
     rules: dict[str, dict] = field(default_factory=dict)
     clarification: str = ""
+
+    @property
+    def execution(self) -> execution.ExecutionPlan | None:
+        if self.inquiry and isinstance(self.inquiry.plan, execution.ExecutionPlan):
+            return self.inquiry.plan
+        return None
 
     def candidates(self) -> list[str]:
         """允许试算的商品必须来自当前订单。简称歧义和多个剩余商品都不能靠猜。"""
@@ -115,8 +118,15 @@ class Task:
     def topics(self):
         if not self.inquiry:
             return []
+        if self.execution:
+            target = self.execution.next_step(self)
+            return [target] if target in policy.SOURCES else []
         if self.awaiting_delivery() and self.shipment:
             return ["intercept"] if "intercept" in self.inquiry.topics and not self.rules else []
+        if self.inquiry.plan:
+            first = self.inquiry.plan.next_prerequisite(self)
+            if first:
+                return [] if first == "shipment" else [first]
         if self.inquiry.needs_limit(self):
             return [self.inquiry.threshold_topic]
         return self.inquiry.remaining_topics(self)
@@ -140,6 +150,16 @@ class Task:
             return [TICKET, DONE]
         if self.ticket and self.ticket["status"] != "COMPLETED":
             return [DONE]
+        if self.execution:
+            target = self.execution.next_step(self)
+            if not target:
+                return [DONE]
+            if target == "quote":
+                if not self.detail["available"]:
+                    return [DONE]
+                return [QUOTE, DONE] if self.quote_targets() else [ASK, DONE]
+            actions = {"detail": DETAIL, "shipment": SHIPMENT}
+            return [actions.get(target, POLICY), DONE]
         if self.inquiry:
             return self.inquiry.options(self)
         # 独立目标可以有不同执行顺序。签收是买家明确提出的条件时才强制先查。
@@ -156,6 +176,8 @@ class Task:
         return [*options, QUOTE, DONE] if self.remaining() else [*options, DONE]
 
     def arguments(self, action: Action):
+        if self.execution and action.name not in self.allowed():
+            raise ValueError("操作不符合已核对的计划")
         if (
             self.inquiry
             and self.quotes
@@ -217,6 +239,31 @@ class Task:
         return "".join(parts)
 
 
+def resume_branch(query: str, pending: dict) -> Task | None:
+    """只接受本会话明确选择的查询项。保留问题，不复用上一轮的报价和判断结果。"""
+    label = query.strip(" 。！!")
+    if label in ("运费", "邮资", "邮费") and pending.get("quality_shipping"):
+        label = "质量问题运费"
+    if label not in inquiry.FOLLOWUPS:
+        return None
+    matched = pending["plan_side"] == "when_true"
+    request = pending["request"]
+    extra = inquiry.parse(request, confirmation=(matched, inquiry.FOLLOWUPS[label]))
+    if not extra:
+        return Task(query, blocked="无法继续上次的条件查询，请带上订单号重新说明。")
+    task = Task(
+        request,
+        ticket_no=pending["ticket_no"],
+        order_no=pending["order_no"],
+        selected=pending["sku"],
+        inquiry=extra,
+    )
+    side = "满足" if matched else "不满足"
+    clarified = f"{request}。买家已明确，{side}条件时选择「{label}」。"
+    task.messages = initial_messages(clarified, bool(task.ticket_no), task.selected, compound=True)
+    return task
+
+
 def prepare(state: dict, *, classified=False) -> Task | None:
     """只把组合咨询和对商品追问的回复送给循环。明确的单步请求仍走原图。"""
     query = state["query"]
@@ -234,7 +281,13 @@ def prepare(state: dict, *, classified=False) -> Task | None:
     if pending and not (ticket or order):
         if CANCEL.search(query) or NO_QUOTE.search(query):
             return Task(query, goal="cancel")
-        if selected or (
+        if pending.get("plan_side"):
+            if not selected:
+                resumed = resume_branch(query, pending)
+                if resumed:
+                    return resumed
+            # 新话题不能被当作上次待补充的商品。
+        elif selected or (
             len(query) <= 150
             and not re.search("规则|物流|签收|几天|你好|谢谢|换个话题|工单|申请|进度|审批", query)
         ):
@@ -253,12 +306,16 @@ def prepare(state: dict, *, classified=False) -> Task | None:
     compare = COMPARE.search(query)
     explain = EXPLAIN.search(query)
     previous = bool(ticket or PREVIOUS.search(query))
-    extra = inquiry.parse(query) if (order or ticket) and not NO_QUOTE.search(query) else None
+    multi = not NO_QUOTE.search(query) and execution.needs_plan(query)
+    extra = None
+    if (order or ticket) and not multi and not NO_QUOTE.search(query):
+        extra = inquiry.parse(query)
     if previous and not explain and (NO_QUOTE.search(query) or CANCEL.search(query)) and not classified:
         # 不能因为“别试算”中出现了“试算”就开始计算。
         return None
     if not (
         classified
+        or multi
         or extra
         or continuing
         or (order and SHIPPING.search(query) and WANTS_QUOTE.search(query))
@@ -273,7 +330,12 @@ def prepare(state: dict, *, classified=False) -> Task | None:
         task.blocked = "请提供要核对的工单号。"
     elif not (ticket or order):
         task.blocked = "请提供要查询的订单号。"
-    if (explain or NO_QUOTE.search(query)) and not extra:
+    if multi:
+        task.goal = "plan"
+        ranked = inquiry.HIGHEST.search(query) or inquiry.LOWEST.search(query)
+        if not task.blocked and (ticket or compare or ranked):
+            task.blocked = "请指定一个订单和一件商品，再按试算金额分档查询。"
+    elif (explain or NO_QUOTE.search(query)) and not extra:
         task.goal = "explain"
     elif compare:
         task.goal = "compare"

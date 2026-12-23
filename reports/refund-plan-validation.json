@@ -1,0 +1,521 @@
+{
+  "date": "2026-12-23",
+  "mode": "offline",
+  "live_calls": 0,
+  "scope": "开发回归，四种运费说法 × 两个试算金额 × 两种分支顺序。两版均调用 /sales/chat 和隔离 MySQL，每题重置，检查工具轨迹、条款和停止原因。不能用来估计真实模型准确率。",
+  "fixture": "tests/flows/test_refund_plan.py::test_branch_is_not_lost_when_wording_changes",
+  "baseline_commit": "2531ce9ec024605a9ade5540086960872cbae9e2",
+  "fingerprint_function": "scripts.consult_bench.fingerprint",
+  "before_source": "3aac41717dbeab56f22d4ae5931d40c1d9d13cfcfabfa4a070c93910e5750b6a",
+  "after_source": "fb14d0d6508a7ec01783ced0d7158ce470a51cc7250d4ec065ec8dad16a9a13d",
+  "summary": {
+    "before": {
+      "correct": 12,
+      "wrong_completion": 4,
+      "clarified": 0
+    },
+    "after": {
+      "correct": 14,
+      "wrong_completion": 0,
+      "clarified": 2
+    }
+  },
+  "previous_suite": {
+    "dataset": "tests/flows/consult_holdout.json",
+    "sha256": "cf0b64699957a02b4da2a8c5c710b51796d4094df01b5b447414a5151b0eb97c",
+    "grader_sha256": "c03034baaf943c4d53d49f051b34055898237c8fd82f70c0735b92f7b41c746f",
+    "tasks_per_run": 24,
+    "rules_passed_per_run": [
+      24,
+      24,
+      24
+    ],
+    "fault_probes_run1": {
+      "F1": {
+        "stop": "answered",
+        "tools": [
+          "detail",
+          "detail",
+          "quote:羊毛帽",
+          "rule:refund_review"
+        ]
+      },
+      "F2": {
+        "stop": "timeout",
+        "tools": [
+          "shipment",
+          "shipment"
+        ]
+      }
+    },
+    "replay_scope": "沿用历史模型选择，仅在动作、可见结果和可选参数一致时复用，非新一轮模型测试。",
+    "offline_replay": {
+      "matched_executions": 72,
+      "new_all_runs": 24,
+      "missed": [],
+      "regressed": [],
+      "live_calls": 0,
+      "base_sha256": "e09081c5c3820e26489f386c430c475f21b7330a1914d9d3c9b85ac9c1134c61"
+    }
+  },
+  "cases": [
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查仅退款的人工审批线，没超过则只查质量问题退货，运费谁出。",
+      "amount": "200.00",
+      "expected": "shipping",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "shipping"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "shipping"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查仅退款的人工审批线，没超过则只查质量问题退货，邮费谁出。",
+      "amount": "200.00",
+      "expected": "shipping",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "shipping"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "shipping"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查仅退款的人工审批线，没超过则只查质量问题退货，邮资谁出。",
+      "amount": "200.00",
+      "expected": "shipping",
+      "before": {
+        "outcome": "wrong_completion",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "shipping"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查仅退款的人工审批线，没超过则只查质量问题退货，寄回去的钱谁出。",
+      "amount": "200.00",
+      "expected": "shipping",
+      "before": {
+        "outcome": "wrong_completion",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "clarified",
+        "stop": "clarify",
+        "topics": [],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查仅退款的人工审批线，没超过则只查质量问题退货，运费谁出。",
+      "amount": "200.01",
+      "expected": "refund_review",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查仅退款的人工审批线，没超过则只查质量问题退货，邮费谁出。",
+      "amount": "200.01",
+      "expected": "refund_review",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查仅退款的人工审批线，没超过则只查质量问题退货，邮资谁出。",
+      "amount": "200.01",
+      "expected": "refund_review",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查仅退款的人工审批线，没超过则只查质量问题退货，寄回去的钱谁出。",
+      "amount": "200.01",
+      "expected": "refund_review",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查质量问题退货，运费谁出，没超过则只查仅退款的人工审批线。",
+      "amount": "200.00",
+      "expected": "refund_review",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查质量问题退货，邮费谁出，没超过则只查仅退款的人工审批线。",
+      "amount": "200.00",
+      "expected": "refund_review",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查质量问题退货，邮资谁出，没超过则只查仅退款的人工审批线。",
+      "amount": "200.00",
+      "expected": "refund_review",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查质量问题退货，寄回去的钱谁出，没超过则只查仅退款的人工审批线。",
+      "amount": "200.00",
+      "expected": "refund_review",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查质量问题退货，运费谁出，没超过则只查仅退款的人工审批线。",
+      "amount": "200.01",
+      "expected": "shipping",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "shipping"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "shipping"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查质量问题退货，邮费谁出，没超过则只查仅退款的人工审批线。",
+      "amount": "200.01",
+      "expected": "shipping",
+      "before": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "shipping"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "shipping"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查质量问题退货，邮资谁出，没超过则只查仅退款的人工审批线。",
+      "amount": "200.01",
+      "expected": "shipping",
+      "before": {
+        "outcome": "wrong_completion",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "correct",
+        "stop": "answered",
+        "topics": [
+          "shipping"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      }
+    },
+    {
+      "query": "ORD-3589 先试算降噪耳机。能退的钱比 200 元多就查质量问题退货，寄回去的钱谁出，没超过则只查仅退款的人工审批线。",
+      "amount": "200.01",
+      "expected": "shipping",
+      "before": {
+        "outcome": "wrong_completion",
+        "stop": "answered",
+        "topics": [
+          "refund_review"
+        ],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund",
+          "lookup_policy"
+        ]
+      },
+      "after": {
+        "outcome": "clarified",
+        "stop": "clarify",
+        "topics": [],
+        "tools": [
+          "get_order_detail",
+          "preview_item_refund"
+        ]
+      }
+    }
+  ]
+}

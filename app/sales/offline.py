@@ -15,30 +15,30 @@ from app.rag.store import POLICY_DIR, parse_policy_file
 
 def choose_inquiry(task):
     """额外规则和模型共用五个工具，单独实现如何选动作，不读取答案或用例。"""
-    from app.agent.inquiry import DELIVERY, EITHER, condition_met, requested_topics
     from app.agent.planner import ASK, DETAIL, DONE, POLICY, QUOTE, SHIPMENT, Action
 
     allowed = task.allowed()
     if ASK in allowed:
         return Action(ASK)
+    if task.inquiry.plan and not task.quotes:
+        if SHIPMENT in allowed:
+            return Action(SHIPMENT)
+        if POLICY in allowed:
+            return Action(POLICY, topic=task.topics()[0])
     if POLICY in allowed and task.inquiry.needs_limit(task):
         return Action(POLICY, topic=task.inquiry.threshold_topic)
     if DETAIL in allowed:
         return Action(DETAIL)
     if QUOTE in allowed:
         return Action(QUOTE, task.quote_targets()[0])
-    if task.quotes and (task.inquiry.alternative or task.inquiry.optional):
-        matched = condition_met(task)
-        if matched is None or (not matched and task.inquiry.optional):
+    if task.inquiry.plan:
+        check = task.inquiry.plan.check(task)
+        if not check.missing:
             return Action(DONE)
-        sections = EITHER.split(task.query, maxsplit=1)
-        selected = sections[0] if matched else sections[-1]
-        if SHIPMENT in allowed and DELIVERY.search(selected):
+        target = check.missing[0]
+        if target == "shipment":
             return Action(SHIPMENT)
-        for topic in requested_topics(selected):
-            if POLICY in allowed and topic in task.topics():
-                return Action(POLICY, topic=topic)
-        return Action(DONE)
+        return Action(POLICY, topic=target)
     if SHIPMENT in allowed:
         return Action(SHIPMENT)
     if POLICY in allowed:
