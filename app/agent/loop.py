@@ -12,7 +12,7 @@ from httpx import HTTPError
 from openai import OpenAIError
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.agent import execution, planner, policy
+from app.agent import execution, planner, policy, semantic
 from app.agent.consult import STATUS, Task
 from app.agent.inquiry import FOLLOWUPS, Inquiry
 from app.agent.planner import ASK, DETAIL, DONE, POLICY, QUOTE, SHIPMENT, TICKET, Action
@@ -32,19 +32,21 @@ def decision_mode():
 
 
 async def plan_consultation(state):
-    """只在进入复杂咨询时规划一次。校验完成以前不执行任何业务工具。"""
+    """只在进入复杂咨询时生成初稿。基础校验通过后才能查单。"""
     task = state["consult"]
     try:
-        scope = execution.read_scope(task.query)
-        if settings.sales_offline:
-            draft = scope.offline_draft()
-            source = "rules"
+        mode = "rules" if settings.sales_offline else settings.sales_plan_mode
+        if mode == "semantic":
+            plan = await asyncio.wait_for(semantic.create(task.query, MAX_TOOLS), MODEL_TIMEOUT)
         else:
-            draft = await asyncio.wait_for(
-                planner.make_plan(task.query, scope.labels()), MODEL_TIMEOUT
-            )
-            source = "model"
-        plan = scope.validate(draft, MAX_TOOLS, source)
+            scope = execution.read_scope(task.query)
+            if mode == "rules":
+                plan = scope.validate(scope.offline_draft(), MAX_TOOLS, "rules")
+            else:
+                draft = await asyncio.wait_for(
+                    planner.make_plan(task.query, scope.labels()), MODEL_TIMEOUT
+                )
+                plan = scope.validate(draft, MAX_TOOLS, "model")
     except (TimeoutError, HTTPError, OpenAIError):
         return finish(state, "model_error", "暂时无法规划这次查询，请稍后再试。", "FAILED")
     except (ValueError, TypeError, RecursionError):
@@ -73,6 +75,8 @@ def finish(state, reason, text="", status="SUCCESS", pending=None):
             "status": check.status,
         }
         if task.execution:
+            if plan.source == "semantic":
+                trace.extra["plan"]["review"] = plan.review or "unverified"
             trace.extra["plan"].update(
                 selected=plan.selected(task),
                 steps=[step.model_dump() for step in plan.steps],
@@ -233,7 +237,19 @@ async def decide(state):
         if result["agent"]["stop"] in ("incomplete", "timeout"):
             return finish(state, "limit", "已达到本次查询上限，请稍后再试。", "INCOMPLETE")
         return result
-    task = await refine_plan(task)
+    plan = task.execution
+    if plan and plan.source == "semantic" and task.quotes and not plan.review:
+        try:
+            checked = await asyncio.wait_for(semantic.review(task, MAX_TOOLS), MODEL_TIMEOUT)
+        except (TimeoutError, HTTPError, OpenAIError):
+            return finish(state, "model_error", "暂时无法核对试算后的查询，请稍后再试。", "FAILED")
+        except (ValueError, TypeError, RecursionError):
+            return finish(state, "clarify", "请说明这档金额要查什么，哪些项目每次都查。", "INCOMPLETE")
+        task = replace(task, inquiry=replace(task.inquiry, plan=checked))
+        if len(checked.check(task).missing) > MAX_TOOLS - len(task.attempts):
+            return finish({**state, "consult": task}, "limit", "剩余查询次数不足，请分开问。", "INCOMPLETE")
+    else:
+        task = await refine_plan(task)
     changes = {}
     if task is not state["consult"]:
         changes["consult"] = task

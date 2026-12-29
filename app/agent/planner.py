@@ -211,7 +211,7 @@ EXECUTION_NAME = "plan_consultation"
 
 
 class Step(BaseModel):
-    """条件编号由后端给出。模型只安排查什么、何时查，不能填业务参数。"""
+    """按原句顺序编号，0 表示无条件。模型不能填业务参数。"""
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
     when: int = Field(ge=0, le=5)
@@ -258,12 +258,14 @@ async def choose(messages, allowed, candidates, topics=()) -> Action:
     return await _request(messages, schemas(allowed, candidates, topics), decode, topics)
 
 
-async def _request(messages, tools, decoder, topics=()):
+async def _request(messages, tools, decoder, topics=(), *, stage=None):
     """结构化解析与选动作共用网关协议、超时之外的错误处理和调用计量。"""
     start = perf_counter()
     trace = active_trace.get()
     metrics = {"allowed": [tool["function"]["name"] for tool in tools]}
-    if decoder is decode_plan:
+    if stage:
+        metrics["stage"] = stage
+    elif decoder is decode_plan:
         metrics["stage"] = "parse_plan"
     elif decoder is decode_execution:
         metrics["stage"] = "plan"

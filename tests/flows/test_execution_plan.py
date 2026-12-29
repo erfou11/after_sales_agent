@@ -6,6 +6,7 @@ import pytest
 
 from app.agent import loop, planner
 from app.agent.planner import DETAIL, EXECUTION_NAME, POLICY, QUOTE, SHIPMENT
+from app.config import settings
 from app.models import OrderStatus
 from tests.flows.consult_cases import ask
 from tests.flows.harness import read_trace, tickets
@@ -25,6 +26,12 @@ STEPS = [
     {"when": 3, "action": "refund_only"},
     {"when": 0, "action": "shipment"},
 ]
+
+
+@pytest.fixture(autouse=True)
+def legacy_planning(monkeypatch):
+    """保留规则先拆分、模型后排序的原始对照组。"""
+    monkeypatch.setattr(settings, "sales_plan_mode", "legacy")
 
 
 @pytest.mark.parametrize(

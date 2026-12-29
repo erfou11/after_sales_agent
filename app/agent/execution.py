@@ -119,13 +119,7 @@ class Scope:
         return ExecutionDraft(steps=steps)
 
     def validate(self, draft: ExecutionDraft, budget: int, source: str) -> "ExecutionPlan":
-        actual = [[] for _ in self.goals]
-        for step in draft.steps:
-            if step.when >= len(self.goals):
-                raise ValueError("计划引用了不存在的条件")
-            if step.when and "quote" not in actual[0]:
-                raise ValueError("必须先试算才能选分支")
-            actual[step.when].append(step.action)
+        actual = validate_paths(draft, len(self.goals), self.shipment_first, budget)
         for index, branch in enumerate(self.goals):
             proposed = actual[index]
             if branch.targets is None:
@@ -134,19 +128,31 @@ class Scope:
                     raise ValueError("原话不支持这一条款")
             elif sorted(proposed) != sorted(branch.targets):
                 raise ValueError("计划漏项、重复或改变了查询范围")
-        if actual[0].index("detail") > actual[0].index("quote"):
-            raise ValueError("必须先查订单")
-        if self.shipment_first and actual[0].index("shipment") > actual[0].index("quote"):
-            raise ValueError("买家要求先查签收")
-        for branch in actual[1:]:
-            path = actual[0] + [a for a in branch if a != "stop"]
-            if len(path) > budget or len(path) != len(set(path)):
-                raise ValueError("单条路径超出预算或重复查询")
         return ExecutionPlan(self, tuple(draft.steps), source)
 
 
-def read_scope(query: str) -> Scope:
-    query = _sanitize(query)
+def validate_paths(draft: ExecutionDraft, count: int, shipment_first: bool, budget: int):
+    """按条件分组，逐条检查依赖和实际开销，不判断买家想查哪条规则。"""
+    actual = [[] for _ in range(count)]
+    for step in draft.steps:
+        if step.when >= count:
+            raise ValueError("计划引用了不存在的条件")
+        if step.when and "quote" not in actual[0]:
+            raise ValueError("必须先试算才能选分支")
+        actual[step.when].append(step.action)
+    if actual[0].index("detail") > actual[0].index("quote"):
+        raise ValueError("必须先查订单")
+    if shipment_first and actual[0].index("shipment") > actual[0].index("quote"):
+        raise ValueError("买家要求先查签收")
+    for branch in actual[1:]:
+        path = actual[0] + [a for a in branch if a != "stop"]
+        if len(path) > budget or len(path) != len(set(path)):
+            raise ValueError("单条路径超出预算或重复查询")
+    return actual
+
+
+def amount_markers(query: str):
+    """两种规划共用的金额、单位和支持范围检查。query 已脱敏。"""
     markers = list(MARKER.finditer(query))
     if not 1 <= len(markers) <= 5 or inquiry.IF_DELIVERED.search(query):
         raise ValueError("仅支持单次试算的金额分支")
@@ -154,6 +160,12 @@ def read_scope(query: str) -> Scope:
         r"[%％]|美元|万元|[不没未](?:用|要|必|再)?(?:查|看).{0,8}(?:物流|签收|运费|审批)", query
     ):
         raise ValueError("无法确定单位或查询范围")
+    return markers
+
+
+def read_scope(query: str) -> Scope:
+    query = _sanitize(query)
+    markers = amount_markers(query)
     prefix = query[: markers[0].start()]
     independent = list(targets(prefix))
     first = "shipment" in independent and bool(re.search(r"先.{0,10}(?:签收|物流)", prefix))
@@ -179,8 +191,16 @@ def read_scope(query: str) -> Scope:
         else:
             bands.append(band(match[0].strip()))
 
+    validate_bands(bands, len(branches) > len(bands))
+    common = ["detail", "quote", *independent]
+    if first:
+        common.remove("shipment")
+        common.insert(0, "shipment")
+    return Scope(tuple(bands), (Branch(tuple(common)), *branches), first)
+
+
+def validate_bands(bands, has_else):
     # “否则”可以承接剩余金额，但不能用来掩盖两个条件同时成立。
-    has_else = len(branches) > len(bands)
     next_cent = 1
     gap = False
     for item in sorted(bands, key=lambda b: b.low):
@@ -191,11 +211,6 @@ def read_scope(query: str) -> Scope:
         next_cent = None if item.high is None else item.high + 1
     if (gap or next_cent is not None) != has_else:
         raise ValueError("遗漏金额范围或否则分支永远不会执行")
-    common = ["detail", "quote", *independent]
-    if first:
-        common.remove("shipment")
-        common.insert(0, "shipment")
-    return Scope(tuple(bands), (Branch(tuple(common)), *branches), first)
 
 
 @dataclass(frozen=True)
@@ -203,6 +218,7 @@ class ExecutionPlan:
     scope: Scope
     steps: tuple[Step, ...]
     source: str
+    review: str = ""
 
     def selected(self, task) -> int | None:
         if not task.quotes:
@@ -223,6 +239,8 @@ class ExecutionPlan:
         if task.quotes:
             done.add("quote")
         missing = tuple(action for action in required if action not in done)
+        if self.source == "semantic" and selected and not self.review:
+            return Check("waiting", required=tuple(required), missing=missing)
         if not missing and "refund_only" in required and task.detail.get("status") != "PAID":
             # 查到未发货条款不能证明已签收商品符合条件。
             return Check("unknown_condition", required=tuple(required))
@@ -230,5 +248,5 @@ class ExecutionPlan:
         return Check(status, required=tuple(required), missing=missing)
 
     def next_step(self, task) -> str:
-        missing = self.check(task).missing
-        return missing[0] if missing else ""
+        check = self.check(task)
+        return check.missing[0] if check.status == "missing" else ""

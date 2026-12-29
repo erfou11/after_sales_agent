@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     sales_offline: bool = False
     # hybrid 将明确的步骤交给后端。model 保留作逐步询问的对照。
     sales_consult_mode: Literal["model", "hybrid"] = "hybrid"
+    sales_plan_mode: Literal["semantic", "legacy", "rules"] = "semantic"
     sales_lab_tests: bool = False
     sales_history_budget: int = Field(default=2200, ge=128, le=32000)
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
