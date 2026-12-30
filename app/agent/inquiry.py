@@ -34,9 +34,6 @@ WRITE_WORDS = re.compile(
 )
 HIGHEST = re.compile(r"最贵|最值钱|(?:原价|价格|单价|标价)(?:最|较|更)?高|贵的那")
 LOWEST = re.compile(r"最便宜|最廉价|(?:原价|价格|单价|标价)(?:最|较|更)?低|便宜的那")
-IF_DELIVERED = re.compile(
-    r"签收(?:了|完成)?(?:以?后|再|才|的话)|(?:如果|若|要是|只有)(?:包裹|快递|这单)?(?:已经|已|确认)?签收"
-)
 EITHER = re.compile(r"否则|要不然|不然|反之|二选一")
 # “不超过 200 元就查”本身也可以是条件。只有前面已有条件时才把否定句用作分隔。
 NEGATIVE_ELSE = re.compile(
@@ -133,7 +130,7 @@ def branch(text: str) -> Branch:
     return Branch(None, tuple(candidates))
 
 
-def parse_plan(query: str, threshold_topic: str) -> RefundPlan | None:
+def parse_plan(query: str, threshold_topic: str, *, required: bool = False) -> RefundPlan | None:
     """先确定有无条件，再分别识别两边的目标。不能靠命中了几个关键词反推结构。"""
     separator = EITHER.search(query)
     negative = None
@@ -151,7 +148,7 @@ def parse_plan(query: str, threshold_topic: str) -> RefundPlan | None:
     implicit = (amounts or discount or limit) and re.search(r"如果|若|要是|一旦|就查|则查", left)
     if not separator and not ONLY_IF.search(query) and not implicit:
         return None
-    if IF_DELIVERED.search(left) and not (amounts or discount or limit):
+    if required and not (amounts or discount or limit):
         # “已签收才试算，否则查拦截”先查物流，无法用试算金额判断。
         return None
     if EITHER.search(right) or len(amounts) + bool(discount) + bool(limit) != 1:
@@ -243,10 +240,6 @@ class Inquiry:
         return not task.needs_delivery() and not self.remaining_topics(task)
 
     def options(self, task: "Task") -> list[str]:
-        if task.awaiting_delivery():
-            if not task.shipment:
-                return [SHIPMENT, DONE]
-            return [POLICY, DONE] if "intercept" in self.remaining_topics(task) else [DONE]
         if self.plan:
             first = self.plan.next_prerequisite(task)
             if first:
@@ -274,7 +267,9 @@ class Inquiry:
         return [*shipping, *rules, DONE]
 
 
-def parse(query: str, *, confirmation: tuple[bool, str] | None = None) -> Inquiry | None:
+def parse(
+    query: str, *, required: bool = False, confirmation: tuple[bool, str] | None = None
+) -> Inquiry | None:
     if not TRIAL.search(query):
         return None
     topics = requested_topics(query)
@@ -282,7 +277,7 @@ def parse(query: str, *, confirmation: tuple[bool, str] | None = None) -> Inquir
     shipping = bool(DELIVERY.search(query))
     review = [t for t in topics if t.endswith("_review")]
     condition = review[0] if len(review) == 1 and RULE_LIMIT.search(query) else ""
-    plan = parse_plan(query, condition)
+    plan = parse_plan(query, condition, required=required)
     if confirmation:
         matched, choice = confirmation
         if not plan or plan.branch(matched).targets is not None:
@@ -293,7 +288,7 @@ def parse(query: str, *, confirmation: tuple[bool, str] | None = None) -> Inquir
         targets = (plan.when_true.targets or ()) + (plan.when_false.targets or ())
         # 维持模型原来的主题顺序，避免把原句中的先后顺序误当成优先级。
         topics = tuple(t for t in (*TOPICS, "refund_review", "return_review") if t in targets)
-        shipping = "shipment" in targets or bool(IF_DELIVERED.search(query))
+        shipping = "shipment" in targets or required
         condition = plan.threshold_topic
     if not (topics or rank or plan):
         return None
@@ -301,7 +296,5 @@ def parse(query: str, *, confirmation: tuple[bool, str] | None = None) -> Inquir
         condition
         and re.search(r"先(?:帮我|给我)?(?:查|核对|看|找).{0,18}(?:审批|人工|复核|门槛)", query)
     )
-    deferred = bool(
-        plan or condition or re.search(r"算完.{0,8}再查|根据试算|先算.{0,24}再查", query)
-    )
+    deferred = bool(plan or condition or re.search(r"算完.{0,8}再查|根据试算|先算.{0,24}再查", query))
     return Inquiry(topics, rank, shipping, plan, deferred, condition, first)

@@ -112,6 +112,10 @@ def run_case(client, case, mode):
         if mode == "single":
             stack.enter_context(patch.object(consult, "prepare", return_value=None))
         if mode == "model":
+            # 原实验只评下一步决策，分诊保持离线，避免额外请求。
+            from app.sales.offline import read_request
+
+            stack.enter_context(patch("app.agent.understanding.from_model", side_effect=read_request))
             stack.enter_context(patch.object(settings, "sales_offline", False))
             stack.enter_context(patch.object(settings, "sales_consult_mode", "model"))
         if case == "timeout":

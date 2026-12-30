@@ -1,6 +1,5 @@
 """多档试算。先从原话规划，试算后独立复核当前路径，最多修正一次。"""
 
-import re
 from dataclasses import replace
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -72,7 +71,7 @@ async def request(query, name, prompt, schema, stage):
     )
 
 
-def validate(query: str, draft: Proposal, budget: int) -> ExecutionPlan:
+def validate(query: str, draft: Proposal, budget: int, delivery: str) -> ExecutionPlan:
     text = planner._sanitize(query)
     markers = execution.amount_markers(text)
     labels = [m[0].strip() for m in markers]
@@ -85,7 +84,7 @@ def validate(query: str, draft: Proposal, budget: int) -> ExecutionPlan:
     execution.validate_bands(bands, otherwise)
 
     # 查单和试算是固定依赖。其他目标来自模型，不调用 read_scope 或 targets。
-    first = bool(re.search(r"先.{0,10}(?:签收|物流)", text[: markers[0].start()]))
+    first = delivery == "first"
     prefix = (["shipment"] if first else []) + ["detail", "quote"]
     if [s.action for s in draft.steps[: len(prefix)] if not s.when] != prefix:
         raise ValueError("前置步骤不符合要求")
@@ -93,7 +92,7 @@ def validate(query: str, draft: Proposal, budget: int) -> ExecutionPlan:
     for step in draft.steps:
         if step.when and step.action in ("detail", "quote"):
             raise ValueError("无效依赖")
-        if step.action == "shipment" and not inquiry.DELIVERY.search(text):
+        if step.action == "shipment" and delivery == "none" and not inquiry.DELIVERY.search(text):
             raise ValueError("没有查询本单物流的依据")
     if "stop" in groups[0] or any(not g or ("stop" in g and g != ["stop"]) for g in groups[1:]):
         raise ValueError("分支缺失或停止条件矛盾")
@@ -101,9 +100,9 @@ def validate(query: str, draft: Proposal, budget: int) -> ExecutionPlan:
     return ExecutionPlan(scope, tuple(draft.steps), "semantic")
 
 
-async def create(query: str, budget: int) -> ExecutionPlan:
+async def create(query: str, budget: int, delivery: str) -> ExecutionPlan:
     draft = await request(query, PLAN, INSTRUCTIONS, Proposal, "plan")
-    return validate(query, draft, budget)
+    return validate(query, draft, budget, delivery)
 
 
 def active_goals(plan, selected):
@@ -142,7 +141,7 @@ async def review(task, budget: int) -> ExecutionPlan:
         Proposal,
         "replan",
     )
-    revised = validate(task.query, draft, budget)
+    revised = validate(task.query, draft, budget, task.request.delivery)
     if active_goals(revised, selected) != expected:
         raise ValueError("重新规划仍有分歧")
     for index in range(1, len(plan.scope.goals)):

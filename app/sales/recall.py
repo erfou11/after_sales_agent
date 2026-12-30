@@ -1,11 +1,11 @@
 """把“上次那笔”定位到一张工单。定位不返回金额、状态，也不授予工具权限。"""
 
 import re
-import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from app.agent.consult import CANCEL, ORDER_ID, PREVIOUS, TICKET_ID
+from app.agent.items import matches, normalized
+from app.agent.understanding import CANCEL, ORDER_ID, PREVIOUS, TICKET_ID
 from app.sales.contracts import Chat
 
 PROGRESS = re.compile(
@@ -18,9 +18,7 @@ GENERAL = re.compile(
 )
 # 先剔除被否定的商品，不能在两个名字中随便选一个。
 CORRECT = re.compile(r"^(?:不对[，, ]*)?(?:我说的)?不是.+?[，, ]*(?:而是|是指|是|改查|换成)(.+)$")
-FOLLOWUP = re.compile(
-    r"^(?:(?:不对|说错了)[，, ]*)?(?:我(?:想|要)?(?:问|查|指|说)的是|改查|换成)(.+)$"
-)
+FOLLOWUP = re.compile(r"^(?:(?:不对|说错了)[，, ]*)?(?:我(?:想|要)?(?:问|查|指|说)的是|改查|换成)(.+)$")
 NEW_TOPIC = re.compile(
     r"取消|不用了|别查|算了|再见|谢谢|你好|试算|能退多少|规则|政策|物流|签收|运费|换个话题"
 )
@@ -64,28 +62,9 @@ class Resolution:
     question: dict | None = None
 
 
-def normalized(value: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFKC", value).casefold() if c.isalnum())
-
-
 def subject(query: str) -> str:
     head = NEXT_ACTION.split(query, maxsplit=1)[0]
     return normalized(FILLER.sub("", ORDER_ID.sub("", head)))
-
-
-def matches(hint: str, sku: str) -> bool:
-    """允许属性换序，如“黑色羽绒服”对应“羽绒服-黑色”。限定词必须全部匹配。"""
-    title = normalized(sku)
-    if len(hint) < 2 or len(hint) > len(title):
-        return False
-    if hint in title:
-        return True
-    # 至多两段，每段至少两个字，分别占用标题的不同部分。
-    for i in range(2, len(hint) - 1):
-        left, right = hint[:i], hint[i:]
-        if left in title and right in title.replace(left, " ", 1):
-            return True
-    return False
 
 
 def resolve(
@@ -97,7 +76,9 @@ def resolve(
     query = form.query
     if CONTROL.search(query):
         if re.search("关闭|开启", query):
-            return Resolution(query, "settings", prompt="不支持手动切换记忆范围。本条消息不会更改或清空记忆。")
+            return Resolution(
+                query, "settings", prompt="不支持手动切换记忆范围。本条消息不会更改或清空记忆。"
+            )
         return Resolution(
             query, "settings", prompt="请在会话记忆设置中确认操作。本条消息不会清空记录。"
         )

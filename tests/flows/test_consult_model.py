@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from unittest.mock import patch
 
 import httpx
@@ -13,6 +13,7 @@ from app.agent import planner
 from app.agent.planner import ASK, DETAIL, DONE, QUOTE, SHIPMENT, TICKET
 from app.config import settings
 from app.sales.memory import check_pairs, flatten
+from app.sales.offline import read_request
 from scripts.eval_consult import ENDPOINT, Budget
 from scripts.prepare_lab import COAT, SOCKS
 from tests.flows.consult_cases import OTHER, ask, settled
@@ -27,7 +28,8 @@ def tool(name, **args):
 
 
 @contextmanager
-def sdk(flow, plan, *, mode="model", finish_reason=None):
+def sdk(flow, plan, *, mode="model", finish_reason=None, include_router=False):
+    """原用例只模拟执行阶段，分诊固定。include_router=True 让分诊也经过 SDK。"""
     requests = []
 
     def handler(request):
@@ -72,6 +74,9 @@ def sdk(flow, plan, *, mode="model", finish_reason=None):
     try:
         with (
             patch.object(planner, "client", client),
+            nullcontext()
+            if include_router
+            else patch("app.agent.understanding.from_model", side_effect=read_request),
             patch.object(settings, "sales_offline", False),
             patch.object(settings, "sales_consult_mode", mode),
             patch.object(settings, "gateway_url", "http://mock.invalid/v1"),
@@ -274,6 +279,7 @@ def test_model_timeout_does_not_retry_or_dispatch(flow):
     with (
         patch.object(settings, "sales_offline", False),
         patch.object(settings, "sales_consult_mode", "model"),
+        patch("app.agent.understanding.from_model", side_effect=read_request),
         patch.object(planner, "choose", side_effect=TimeoutError) as choose,
     ):
         r, calls = ask(flow)

@@ -1,15 +1,18 @@
 """LangGraph 分诊和只读试算。确认建单、审批写库在 app/sales 中完成。"""
 
-import re
+import asyncio
 from decimal import Decimal
 from typing import TypedDict
 
+from httpx import HTTPError
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph
 from langgraph.types import interrupt
+from openai import OpenAIError
 
-from app.agent import consult, loop
+from app.agent import consult, items, loop, understanding
 from app.agent.planner import Action
+from app.agent.understanding import Request
 from app.config import settings
 from app.llm.structured import route_user_intent
 from app.mcp_tools.after_sales_server import (
@@ -22,6 +25,7 @@ from app.mcp_tools.after_sales_server import (
 from app.rag.service import answer_policy_query
 from app.sales.contracts import SalesError
 from app.sales.tools import call
+from app.sales.trace import active_trace
 
 MAX_GRAPH_STEPS = loop.MAX_GRAPH_STEPS
 APPROVAL_THRESHOLD = Decimal("200.00")
@@ -50,42 +54,66 @@ class AfterSaleState(TypedDict, total=False):
     quote: dict
     consult: consult.Task
     action: Action | None
+    request: Request
     pending: dict | None
     agent: dict
 
 
 # ================= 已为你备好的基础节点（避免重复敲样板） =================
-async def triage_node(state: AfterSaleState) -> dict:
-    """1. 分诊节点：调用 P-D2 结构化意图识别，填入 intent 与 order_no。"""
-    if state.get("preview_only"):
-        task = consult.prepare(state)
-        if task:
-            return {"intent": "AGENT_LOOP", "consult": task, "steps": state.get("steps", 0) + 1}
-    if state.get("ticket_no"):
-        return {"intent": "ORDER_QUERY", "steps": state.get("steps", 0) + 1}
-    if settings.sales_offline and state.get("preview_only"):
-        from app.sales.offline import route
+FIXED = {
+    "policy": "POLICY_QA",
+    "order": "ORDER_QUERY",
+    "shipment": "ORDER_QUERY",
+    "ticket": "ORDER_QUERY",
+    "quote": "APPLY_AFTER_SALE",
+    "chat": "CHITCHAT",
+}
 
-        decision = route(state["query"])
-    else:
+
+async def read_request(state: AfterSaleState) -> Request:
+    if settings.sales_offline:
+        from app.sales.offline import read_request as offline
+
+        return offline(state)
+    return await asyncio.wait_for(understanding.from_model(state), loop.MODEL_TIMEOUT)
+
+
+async def triage_node(state: AfterSaleState) -> dict:
+    """课堂审批图沿用原路由。聊天图先读要求，再决定固定节点或循环。"""
+    steps = state.get("steps", 0) + 1
+    if not state.get("preview_only"):
         decision = await route_user_intent(state["query"])
-    order_no = state.get("order_no") or decision.order_no
-    intent = decision.intent.value
-    if state.get("preview_only"):
-        if intent == "AGENT_LOOP":
-            return {"intent": intent, "consult": consult.prepare(state, classified=True),
-                    "steps": state.get("steps", 0) + 1}
-        # 不依据模型生成的订单号查询。只接受显式选择或原句里唯一的订单号。
-        numbers = set(re.findall(r"\bORD-[A-Z0-9-]+", state["query"].upper(), re.ASCII))
-        order_no = state.get("order_no") or (numbers.pop() if len(numbers) == 1 else None)
-        if not order_no and re.search(
-            "工单进度|上次的?申请|上次的?工单|审批结果|审批进度|审完了|申请怎么样", state["query"]
-        ):
-            intent = "ORDER_QUERY"
+        return {
+            "intent": decision.intent.value,
+            "steps": steps,
+            "order_no": state.get("order_no") or decision.order_no,
+        }
+
+    state = consult.current_turn(state)
+    task = consult.resume(state)
+    source = "context"
+    if task:
+        request = task.request
+    else:
+        source = "offline" if settings.sales_offline else "model"
+        try:
+            request = await read_request(state)
+            state, request = consult.reconcile(state, request)
+        except (TimeoutError, HTTPError, OpenAIError, ValueError, TypeError, RecursionError):
+            # 不能把没读懂的条件降级成无条件的单件试算。
+            source = "unavailable"
+            request = Request(goal="clarify")
+        task = consult.prepare(state, request)
+    trace = active_trace.get()
+    if trace:
+        trace.extra["requirements"] = {"source": source, **request.model_dump()}
+    if task:
+        return {"intent": "AGENT_LOOP", "steps": steps, "request": request, "consult": task}
     return {
-        "intent": intent,
-        "order_no": order_no,
-        "steps": state.get("steps", 0) + 1,
+        "intent": FIXED[request.goal],
+        "steps": steps,
+        "request": request,
+        "order_no": next(iter(consult.order_numbers(state)), None),
     }
 
 
@@ -109,7 +137,11 @@ def order_query_node(state: AfterSaleState) -> dict:
                 answer = f"工单 {data['ticket_no']}，{data['target_sku_name']}，{label}。"
             elif not number:
                 answer = "请提供要查询的订单号或工单号。"
-            elif any(word in state["query"] for word in ("物流", "签收", "发货")):
+            elif (
+                state["request"].goal == "shipment"
+                if state.get("request")
+                else any(word in state["query"] for word in ("物流", "签收", "发货"))
+            ):
                 data = call(calls, get_shipment_status, order_no=number)
                 answer = f"订单 {number} 的状态为 {data['status']}，签收时间为 {data['delivered_at'] or '暂无记录'}。"
             else:
@@ -173,30 +205,37 @@ def route_after_triage(state: AfterSaleState) -> str:
 
 
 def matching_items(query: str, names: list[str]) -> list[str]:
-    """只在本人订单内找名称。完整名称优先，简称至少匹配连续 3 个字。"""
-    full = [n for n in names if n in query]
-    if full:
-        return full
-    terms = {
-        query[i : i + 3] for i in range(len(query) - 2) if all(c.isalpha() for c in query[i : i + 3])
-    }
-    return [n for n in names if any(t in n.split("-")[0] for t in terms)]
+    return items.matching_items(query, names)
 
 
 def refund_calc_node(state: AfterSaleState) -> dict:
     calls = []
     step = {"steps": state["steps"] + 1, "tool_calls": calls, "refund_amount": ""}
     number, sku = state.get("order_no"), state.get("target_sku_name")
+    if state.get("preview_only") and not (state.get("request") and state["request"].simple_quote):
+        return {**step, "final_answer": "试算条件尚未确认，未执行试算。"}
+
     if not number:
         return {**step, "final_answer": "请提供订单号和要退的商品名称。"}
     with buyer_context(state["user_id"]):
         try:
-            if not sku:
+            if not sku or (state.get("preview_only") and not items.can_use_form(state["query"], sku)):
                 details = call(calls, get_order_detail, order_no=number)
-                names = [i["sku_name"] for i in details["items"]]
-                found = matching_items(state["query"], names)
+                names = [
+                    i["sku_name"]
+                    for i in details["items"]
+                    if not state.get("preview_only") or i["item_status"] == "NORMAL"
+                ]
+                if not names:
+                    return {**step, "final_answer": "这笔订单没有剩余可试算的商品。"}
+                found = items.resolve(state["query"], names, sku or "")
                 if len(found) != 1:
-                    return {**step, "final_answer": "请确认要退哪件商品。" + "、".join(names)}
+                    if state.get("preview_only"):
+                        step["pending"] = consult.item_question(
+                            state["request"], state["query"], number, names
+                        )
+                    reason = "表单选择与商品描述不一致。" if sku else ""
+                    return {**step, "final_answer": reason + "请确认要退哪件商品。" + "、".join(names)}
                 sku = found[0]
             data = call(calls, preview_item_refund, order_no=number, target_sku_name=sku)
         except SalesError as exc:
@@ -271,16 +310,10 @@ def build_after_sales_graph(*, checkpoint=True):
 
     workflow.set_entry_point("triage")
     workflow.add_conditional_edges("triage", route_after_triage)
-    workflow.add_conditional_edges(
-        "agent_plan", lambda s: END if s.get("agent") else "agent_decide"
-    )
+    workflow.add_conditional_edges("agent_plan", lambda s: END if s.get("agent") else "agent_decide")
     # 每次选一步。查询结果回到决策节点，失败或已回答时立即停止。
-    workflow.add_conditional_edges(
-        "agent_decide", lambda s: "agent_tool" if s.get("action") else END
-    )
-    workflow.add_conditional_edges(
-        "agent_tool", lambda s: END if s.get("agent") else "agent_decide"
-    )
+    workflow.add_conditional_edges("agent_decide", lambda s: "agent_tool" if s.get("action") else END)
+    workflow.add_conditional_edges("agent_tool", lambda s: END if s.get("agent") else "agent_decide")
     workflow.add_conditional_edges("refund_calc_node", route_after_refund_calc)
     workflow.add_edge("rag_node", END)
     workflow.add_edge("order_query_node", END)

@@ -154,7 +154,7 @@ def validate_paths(draft: ExecutionDraft, count: int, shipment_first: bool, budg
 def amount_markers(query: str):
     """两种规划共用的金额、单位和支持范围检查。query 已脱敏。"""
     markers = list(MARKER.finditer(query))
-    if not 1 <= len(markers) <= 5 or inquiry.IF_DELIVERED.search(query):
+    if not 1 <= len(markers) <= 5:
         raise ValueError("仅支持单次试算的金额分支")
     if re.search(
         r"[%％]|美元|万元|[不没未](?:用|要|必|再)?(?:查|看).{0,8}(?:物流|签收|运费|审批)", query
@@ -163,12 +163,11 @@ def amount_markers(query: str):
     return markers
 
 
-def read_scope(query: str) -> Scope:
+def read_scope(query: str, *, shipment_first: bool) -> Scope:
     query = _sanitize(query)
     markers = amount_markers(query)
     prefix = query[: markers[0].start()]
     independent = list(targets(prefix))
-    first = "shipment" in independent and bool(re.search(r"先.{0,10}(?:签收|物流)", prefix))
     bands = []
     branches = []
     for i, match in enumerate(markers):
@@ -193,10 +192,10 @@ def read_scope(query: str) -> Scope:
 
     validate_bands(bands, len(branches) > len(bands))
     common = ["detail", "quote", *independent]
-    if first:
+    if shipment_first:
         common.remove("shipment")
         common.insert(0, "shipment")
-    return Scope(tuple(bands), (Branch(tuple(common)), *branches), first)
+    return Scope(tuple(bands), (Branch(tuple(common)), *branches), shipment_first)
 
 
 def validate_bands(bands, has_else):

@@ -4,6 +4,7 @@ import asyncio
 import json
 import re
 from dataclasses import replace
+from datetime import datetime
 from decimal import Decimal
 from time import perf_counter
 from uuid import uuid4
@@ -13,11 +14,12 @@ from openai import OpenAIError
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.agent import execution, planner, policy, semantic
-from app.agent.consult import STATUS, Task
+from app.agent.consult import STATUS, Task, item_question
 from app.agent.inquiry import FOLLOWUPS, Inquiry
 from app.agent.planner import ASK, DETAIL, DONE, POLICY, QUOTE, SHIPMENT, TICKET, Action
 from app.config import settings
 from app.mcp_tools import after_sales_server as mcp
+from app.models import OrderStatus
 from app.sales.contracts import SalesError
 from app.sales.trace import active_trace
 
@@ -37,9 +39,11 @@ async def plan_consultation(state):
     try:
         mode = "rules" if settings.sales_offline else settings.sales_plan_mode
         if mode == "semantic":
-            plan = await asyncio.wait_for(semantic.create(task.query, MAX_TOOLS), MODEL_TIMEOUT)
+            plan = await asyncio.wait_for(
+                semantic.create(task.query, MAX_TOOLS, task.request.delivery), MODEL_TIMEOUT
+            )
         else:
-            scope = execution.read_scope(task.query)
+            scope = execution.read_scope(task.query, shipment_first=task.request.delivery == "first")
             if mode == "rules":
                 plan = scope.validate(scope.offline_draft(), MAX_TOOLS, "rules")
             else:
@@ -51,7 +55,8 @@ async def plan_consultation(state):
         return finish(state, "model_error", "暂时无法规划这次查询，请稍后再试。", "FAILED")
     except (ValueError, TypeError, RecursionError):
         return finish(
-            state, "clarify",
+            state,
+            "clarify",
             "请按不重叠的金额范围说明每档查什么，另行注明每次都要查的项目。"
             "单次最多执行四步，复杂要求可以分开问。",
             "INCOMPLETE",
@@ -102,13 +107,22 @@ def conclude(state):
         return finish(state, "timeout", "工具暂时不可用，无法核实，请稍后再试。", "FAILED")
     if task.ticket and task.ticket["status"] != "COMPLETED":
         return finish(state, "not_settled", "未继续试算。")
+    if task.request.delivery != "none" and not task.shipment and task.quotes:
+        return finish(state, "incomplete", "签收情况尚未核实。", "INCOMPLETE")
+    if task.awaiting_delivery():
+        if not task.shipment:
+            return finish(state, "incomplete", "签收情况尚未核实。", "INCOMPLETE")
+        if "intercept" in task.topics():
+            return finish(state, "incomplete", "尚未查到在途拦截条款，未试算。", "INCOMPLETE")
+        return finish(state, "not_delivered", "未满足签收条件，没有试算。")
     if task.inquiry and task.inquiry.plan:
         check = task.inquiry.plan.check(task)
         if check.status == "unknown_condition":
             if task.execution:
                 price = task.quotes[0]["refund_amount"]
                 return finish(
-                    state, "clarify",
+                    state,
+                    "clarify",
                     f"试算可退 {price} 元，未提交申请。当前订单不属于已付款未出库的情形。"
                     "仅凭试算金额无法判断能否仅退款，请补充售后原因并联系人工核实。",
                     "INCOMPLETE",
@@ -136,6 +150,7 @@ def conclude(state):
                     "order_no": task.order_no,
                     "ticket_no": task.ticket_no,
                     "sku": task.quotes[0]["target_sku_name"],
+                    "requirements": task.request.model_dump(),
                     "request": planner._sanitize(task.query)[:1024],
                     "plan_side": "when_true" if check.matched else "when_false",
                     "quality_shipping": "shipping" in branch.candidates,
@@ -143,12 +158,9 @@ def conclude(state):
             )
     if task.inquiry and task.inquiry.answered(task):
         return finish(state, "answered")
-    if not task.inquiry and task.needs_delivery():
+    # 先试算、后查物流时，如果连商品都尚未确定，要保留追问，不能直接结束。
+    if not task.inquiry and task.needs_delivery() and task.request.delivery != "after":
         return finish(state, "incomplete", "签收情况尚未核实。", "INCOMPLETE")
-    if task.awaiting_delivery() and task.shipment:
-        if "intercept" in task.topics():
-            return finish(state, "incomplete", "尚未查到在途拦截条款，未试算。", "INCOMPLETE")
-        return finish(state, "not_delivered", "未满足签收条件，没有试算。")
     if task.detail:
         if task.goal == "explain":
             return finish(state, "answered")
@@ -162,17 +174,19 @@ def conclude(state):
             )
             items = "、".join(candidates)
             question = "要对比哪几件商品" if task.goal == "compare" else "要试算哪件商品"
+            reason = "表单选择与描述或可选商品不一致。" if task.selected else ""
             return finish(
                 state,
                 "clarify",
-                f"请确认{question}？可选商品有{items}。",
-                pending={
-                    "ticket_no": task.ticket_no,
-                    "order_no": task.order_no,
-                    "goal": task.goal,
-                    "require_delivery": task.requires_delivery(),
-                    **({"request": planner._sanitize(task.query)[:1024]} if task.inquiry else {}),
-                },
+                reason + f"请确认{question}？可选商品有{items}。",
+                pending=item_question(
+                    task.request,
+                    task.query,
+                    task.order_no,
+                    task.detail["available"],
+                    ticket=task.ticket_no,
+                    extra=bool(task.inquiry),
+                ),
             )
         if not task.inquiry and not task.remaining():
             return finish(state, "answered")
@@ -186,8 +200,12 @@ def forced_action(task: Task, allowed: list[str]) -> Action | None:
         return None
     plan = task.inquiry.plan if task.inquiry else None
     if (
-        plan and not task.execution and plan.only_if
-        and plan.source == "rules" and task.quotes and not task.retry
+        plan
+        and not task.execution
+        and plan.only_if
+        and plan.source == "rules"
+        and task.quotes
+        and not task.retry
     ):
         return None
     if task.retry:
@@ -220,9 +238,7 @@ async def refine_plan(task: Task) -> Task:
         # 不能用另一支已识别的目标替代未知目标。保留未知状态，由 conclude 追问。
         return task
     # 只补充当前缺少的条款。保留完整计划用于后续验收。
-    inquiry = replace(
-        task.inquiry, plan=resolved, topics=resolved.check(task).missing, shipment=False
-    )
+    inquiry = replace(task.inquiry, plan=resolved, topics=resolved.check(task).missing, shipment=False)
     return replace(task, inquiry=inquiry)
 
 
@@ -231,7 +247,9 @@ async def decide(state):
     if task.goal == "cancel":
         return finish(state, "cancelled", "已取消本次试算，原工单没有变化。")
     if task.blocked:
-        return finish(state, "missing_reference", task.blocked)
+        if task.stop_reason == "missing_reference":
+            return finish(state, task.stop_reason, task.blocked)
+        return finish(state, task.stop_reason, task.blocked, "INCOMPLETE")
     if len(task.attempts) >= MAX_TOOLS or state["steps"] >= MAX_GRAPH_STEPS - 1:
         result = conclude(state)
         if result["agent"]["stop"] in ("incomplete", "timeout"):
@@ -247,7 +265,9 @@ async def decide(state):
             return finish(state, "clarify", "请说明这档金额要查什么，哪些项目每次都查。", "INCOMPLETE")
         task = replace(task, inquiry=replace(task.inquiry, plan=checked))
         if len(checked.check(task).missing) > MAX_TOOLS - len(task.attempts):
-            return finish({**state, "consult": task}, "limit", "剩余查询次数不足，请分开问。", "INCOMPLETE")
+            return finish(
+                {**state, "consult": task}, "limit", "剩余查询次数不足，请分开问。", "INCOMPLETE"
+            )
     else:
         task = await refine_plan(task)
     changes = {}
@@ -366,6 +386,14 @@ def accept(task: Task, action: Action, data: dict) -> dict:
     if action.name == SHIPMENT:
         if data["order_no"] != task.order_no:
             raise ValueError("物流返回不匹配")
+        OrderStatus(data["status"])
+        delivered = data["delivered_at"]
+        if delivered is not None:
+            datetime.fromisoformat(delivered)
+        if (data["status"] == "DELIVERED" and not delivered) or (
+            data["status"] in ("PAID", "SHIPPED") and delivered
+        ):
+            raise ValueError("签收时间与订单状态不一致")
         task.shipment = {k: data[k] for k in ("status", "delivered_at")}
         return task.shipment
     if action.name == DETAIL:
@@ -421,7 +449,10 @@ def valid_money(value) -> bool:
 async def observe_tool(state):
     task = replace(state["consult"])
     action = state["action"]
-    args = task.arguments(action)
+    try:
+        args = task.arguments(action)
+    except (ValueError, TypeError):
+        return finish(state, "invalid_action", "当前条件不允许执行这一步。", "BLOCKED")
     record = {"id": action.call_id or "call_" + uuid4().hex, "name": action.name, "arguments": args}
     task.attempts = [*task.attempts, record]
     change = {"consult": task, "steps": state["steps"] + 1, "tool_calls": [record]}

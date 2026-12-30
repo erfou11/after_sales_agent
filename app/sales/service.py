@@ -56,8 +56,7 @@ def remember(
             expected_generation=epoch,
             pending=pending,
             question=decision.question if decision else None,
-            remember_ticket=trace.route == "SUBMIT"
-            or bool(decision and decision.source == "explicit"),
+            remember_ticket=trace.route == "SUBMIT" or bool(decision and decision.source == "explicit"),
         )
     except (SQLAlchemyError, ValueError, TimeoutError):
         logger.warning("会话保存失败，request_id=%s", trace.request)
@@ -90,9 +89,13 @@ async def chat_events(uid: int, form: Chat):
         trace.extra["recall"] = {"source": decision.source}
         state = state_for(uid, form, past, decision)
         trace.extra["nodes"] = []
+        # 只保存本轮明确发出的追问。固定节点也可能要求确认商品。
+        next_pending = None
         async for part in conversation_graph.astream(state, stream_mode="updates"):
             for node, update in part.items():
                 state.update(update)
+                if "pending" in update:
+                    next_pending = update["pending"]
                 trace.extra["nodes"].append(node)
                 trace.route = state.get("intent", "CHAT")
                 yield "node", {"name": node}
@@ -139,7 +142,7 @@ async def chat_events(uid: int, form: Chat):
             trace,
             answer,
             epoch,
-            pending=state.get("pending") if agent else None,
+            pending=next_pending,
             decision=decision,
         )
         status = (

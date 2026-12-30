@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 仅在专用 Compose 项目里操作。仅带 -live 的两个评测入口会加载百炼配置。
+# 仅在专用 Compose 项目里操作。仅带 -live 的评测入口会加载百炼配置。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ ! -f .env.lab ]]; then
@@ -34,6 +34,13 @@ case "$action" in
     ;;
   consult) compose_lab run --rm -T runner python -m scripts.eval_consult ;;
   compare) compose_lab run --rm -T runner python -m scripts.compare_consult --mode rules "$@" ;;
+  routing) compose_lab run --rm -T runner python -m scripts.check_routing ;;
+  routing-rules) compose_lab run --rm -T runner python -m scripts.check_routing --mode offline ;;
+  routing-live)
+    unset LLM_API_KEY LLM_MODEL
+    docker compose --env-file .env --env-file .env.lab -p "$project" \
+      -f compose.lab.yml -f compose.consult.yml run --rm -T runner \
+      python -u -m scripts.check_routing --mode bailian --runs "${1:-1}" ;;
   compare-live)
     unset LLM_API_KEY LLM_MODEL
     docker compose --env-file .env --env-file .env.lab -p "$project" \
@@ -51,5 +58,5 @@ case "$action" in
   status) compose_lab --profile demo ps ;;
   test-down) compose_lab --profile test down ;;
   down) compose_lab --profile test down; project=sales-demo; compose_lab --profile demo down ;;
-  *) echo "Usage: bash scripts/lab.sh [up|test|memory|run|consult|consult-live|compare|compare-live|demo|ui|restart|status|test-down|down]" >&2; exit 2 ;;
+  *) echo "Usage: bash scripts/lab.sh [up|test|memory|run|consult|consult-live|compare|compare-live|routing|routing-rules|routing-live|demo|ui|restart|status|test-down|down]" >&2; exit 2 ;;
 esac

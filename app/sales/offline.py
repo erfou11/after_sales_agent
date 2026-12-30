@@ -6,7 +6,17 @@ import re
 from dataclasses import replace
 from functools import lru_cache
 
-from app.llm.structured import IntentDecision, RouteIntent
+from app.agent import execution, inquiry
+from app.agent.understanding import (
+    CANCEL,
+    FIRST,
+    NO_QUOTE,
+    NO_SHIPMENT,
+    ORDER_ID,
+    PREVIOUS,
+    REQUIRED,
+    Request,
+)
 from app.rag.chunker import chunk_mark_down_v1
 from app.rag.hybrid import rank_bm25, rrf_fuse
 from app.rag.reranker import rrf_fallback
@@ -58,7 +68,7 @@ def choose_action(task):
         return Action(DONE)
     if task.inquiry:
         return choose_inquiry(task)
-    if task.needs_delivery():
+    if task.needs_delivery() and SHIPMENT in task.allowed():
         return Action(SHIPMENT)
     if not task.detail:
         return Action(DETAIL)
@@ -71,23 +81,62 @@ def choose_action(task):
     return Action(DONE)
 
 
-def route(query: str) -> IntentDecision:
-    number = re.search(r"ORD-[A-Z0-9-]+", query.upper())
-    if number or "这单" in query or "查订单" in query:
-        kind = (
-            RouteIntent.APPLY_AFTER_SALE
-            if re.search("退款|申请|退货|能退|退一件|试算|退多少|想退|我要退|退[一-龥]+能拿回", query)
-            else RouteIntent.ORDER_QUERY
-        )
-    elif re.fullmatch(r"(?:你好|在吗|谢谢|嗯|好的|您好|好)[。！!？?]*", query):
-        kind = RouteIntent.CHITCHAT
-    else:
-        kind = RouteIntent.POLICY_QA
-    return IntentDecision(
-        intent=kind,
-        order_no=number.group() if number else None,
-        confidence=1,
-        reason="隔离演示使用规则分诊",
+def read_request(state: dict) -> Request:
+    """断网演示用有限规则填同一份请求。线上由结构化模型读取原话。"""
+    query = state["query"]
+    previous = bool(state.get("ticket_no") or PREVIOUS.search(query))
+    order = bool(
+        state.get("order_no") or ORDER_ID.search(query) or "这单" in query or "查订单" in query
+    )
+    shipping = bool(re.search(r"物流|签收|快递(?!费)|发货|妥投|收到货|收货|收到包裹", query))
+    shipping = shipping and not NO_SHIPMENT.search(query)
+    explain = re.search(r"为什么|怎么算的|怎么退的|怎么算出|解释|明细依据", query)
+    compare = re.search(r"对比|比较|分别(?:退|算|试算)|各退|各能退|哪个退|哪件退", query)
+    negative = NO_QUOTE.search(query) or CANCEL.search(query)
+    trial = inquiry.TRIAL.search(query) or re.search(
+        "算算|再算|退一件|想退|我要退|退[一-龥]+能拿回", query
+    )
+    if state.get("pending") and (shipping or trial or compare):
+        order = True
+    if previous and explain:
+        return Request(goal="explain")
+    if negative:
+        if previous:
+            return Request(goal="ticket")
+        if order and shipping:
+            return Request(goal="shipment")
+        if order and re.search(r"(?:查|看|核对).{0,5}(?:订单|明细|买了什么)", query):
+            return Request(goal="order")
+        return Request(goal="cancel")
+    if previous and not (
+        trial or compare or re.search("另一件|另外一件|剩下的|剩余的|其他商品", query)
+    ):
+        return Request(goal="ticket")
+    bands = execution.needs_plan(query)
+    if not (order or previous or (compare and trial) or bands):
+        if re.fullmatch(r"(?:你好|在吗|谢谢|嗯|好的|您好|好)[。！!？?]*", query):
+            return Request(goal="chat")
+        return Request(goal="policy")
+    if not (trial or compare or previous or re.search("退款|申请|退货", query)):
+        return Request(goal="shipment" if shipping else "order")
+    # 演示规则无法读懂任意前提。遇到未解析的限制时追问，不猜测可以直接报价。
+    if not (previous or bands or REQUIRED.search(query) or inquiry.AMOUNT.search(query)) and re.search(
+        r"(?:等|待|只有|要是).{1,24}(?:才|再)|才.{0,5}(?:估|算)|(?:不|别)(?:问|估|考虑)", query
+    ):
+        return Request(goal="clarify")
+    delivery = "none"
+    if REQUIRED.search(query):
+        if NO_SHIPMENT.search(query) or re.search("未签收才|没签收才|无论是否签收", query):
+            return Request(goal="clarify")
+        delivery = "required"
+    elif FIRST.search(query):
+        delivery = "first"
+    elif (
+        shipping and not bands and not inquiry.AMOUNT.search(query) and not inquiry.EITHER.search(query)
+    ):
+        delivery = "after" if re.search("算完.{0,8}再查|先算.{0,24}再查", query) else "also"
+    return Request(
+        goal="compare" if compare else "quote", delivery=delivery, followup="bands" if bands else "none"
     )
 
 
