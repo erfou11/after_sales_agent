@@ -20,7 +20,7 @@ from app.agent.understanding import (
 from app.rag.chunker import chunk_mark_down_v1
 from app.rag.hybrid import rank_bm25, rrf_fuse
 from app.rag.reranker import rrf_fallback
-from app.rag.store import POLICY_DIR, parse_policy_file
+from app.rag.store import POLICY_DIR, PolicyScope, parse_policy_file
 
 
 def choose_inquiry(task):
@@ -201,10 +201,18 @@ def replay_rerank(fused: list[dict], saved: dict, score: float, limit: int):
     ]
 
 
-def search(query: str, recall: int, final: int) -> dict:
-    active, cache = catalogue()
+def search(query: str, recall: int, final: int, *, scope: PolicyScope | None = None) -> dict:
+    if scope is None:
+        active, cache = catalogue()
+        entry = cache.get(query)
+    else:
+        # 全库录制的排名不适用于限定版本。用同一套 V1 切块和 BM25 重新计算。
+        active = {
+            i: {**scope.metadata(), "id": i, "text": text}
+            for i, text in enumerate(scope.chunks, start=1)
+        }
+        entry = None
     keyword = rank_bm25(list(active.values()), query, limit=recall)
-    entry = cache.get(query)
     dense = [active[i] for i in entry[0]["dense"]] if entry else []
     fused = rrf_fuse(dense, keyword, top_n=recall)
     source = "lexical"

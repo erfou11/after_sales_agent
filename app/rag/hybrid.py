@@ -3,7 +3,7 @@ import math
 import re
 from collections import Counter
 
-from app.rag.store import fetch_all_chunks, search_dense
+from app.rag.store import PolicyScope, fetch_all_chunks, search_dense
 
 BM25_K1 = 1.5
 BM25_B = 0.75
@@ -24,8 +24,11 @@ def tokenize(text:str)->list[str]:
                 tokens.append(tmp)
     return tokens
 
-def search_bm25(collection_name:str,query:str,limit:int=15,only_active:bool=True)->list[dict]:
-    chunks=fetch_all_chunks(collection_name=collection_name,only_active=only_active)
+def search_bm25(
+    collection_name: str, query: str, limit: int = 15, only_active: bool = True,
+    *, scope: PolicyScope | None = None,
+) -> list[dict]:
+    chunks = fetch_all_chunks(collection_name, only_active=only_active, scope=scope)
     return rank_bm25(chunks, query, limit)
 
 
@@ -102,7 +105,10 @@ def rrf_fuse(dense_hits:list[dict],bm25_hits:list[dict],k:int=60,top_n:int=5)->l
     return fused[:top_n]
 
 
-def search_hybrid_v2(collection_name:str,query:str,top_n:int=5,recall_k:int=15,only_active:bool=True)->list[dict]:
-    dense_hits=search_dense(collection_name,query,limit=recall_k,only_active=only_active)
-    bm25_hits=search_bm25(collection_name,query,limit=recall_k,only_active=only_active)
-    return rrf_fuse(dense_hits,bm25_hits,top_n=top_n)
+def search_hybrid_v2(
+    collection_name: str, query: str, top_n: int = 5, recall_k: int = 15, only_active: bool = True,
+    *, scope: PolicyScope | None = None,
+) -> list[dict]:
+    dense_hits = search_dense(collection_name, query, limit=recall_k, only_active=only_active, scope=scope)
+    bm25_hits = search_bm25(collection_name, query, limit=recall_k, only_active=only_active, scope=scope)
+    return rrf_fuse(dense_hits, bm25_hits, top_n=top_n)

@@ -111,7 +111,8 @@ async def chat_events(uid: int, form: Chat):
             rules = list(state["consult"].rules.values())
             if rules:
                 policy = {
-                    "source": "local",
+                    "source": rules[0]["retrieval_source"],
+                    "degraded": any(r["rerank_degraded"] for r in rules),
                     "method": "verified_clause",
                     "citations": list(dict.fromkeys(r["doc_id"] for r in rules)),
                     "evidence": "\n".join(r["evidence"] for r in rules),

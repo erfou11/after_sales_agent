@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-31",
+  "timezone": "Asia/Shanghai",
+  "base_commit": "33b67d9608c07272bf97626e5922d1abeae1a57e",
+  "working_tree_blobs": {
+    "app/agent/loop.py": "e5f8ae16111496a8a3b6b7f7bfdb8631a720a47d",
+    "app/agent/policy.py": "a39cde416cb2ee266c5a4ce0183eceeaf1a707f2",
+    "app/rag/embedder.py": "d274d72537fe3aecfceb70c0657cd849bb431b57",
+    "app/rag/hybrid.py": "01e77e445a667c6e609a6fd7320c428cc1abc183",
+    "app/rag/service.py": "b05668fcc7c7523c21c2f80eaea1477b6a4bd4e0",
+    "app/rag/store.py": "6af93a85b4094c48f078ae27e874e443bfa0a2bc",
+    "app/sales/offline.py": "a77feb6138b5e3b8ecaefc8687f612b25dc3b75d",
+    "app/sales/service.py": "d4b33072709a80873d1a0a3d64c6af7b0ba7ee4b"
+  },
+  "scope": "8 个固定主题各查一次，对照改动前的原文、文档、文件、生效日及金额字段。只测条款工具和检索，不测分诊、自由问句或退款操作。",
+  "documents": 5,
+  "chunks": 6,
+  "embedding": "text-embedding-v3",
+  "rerank": "gte-rerank-v2",
+  "rag_entry": "policies_v1",
+  "run_mode": "阿里云百炼串行调用，本机 Qdrant 只读",
+  "requests": {
+    "embedding_sdk_calls": 8,
+    "embedding_max_retries": 0,
+    "rerank_http_200": 8,
+    "rerank_fallbacks": 0,
+    "note": "向量调用按成功完成的 8 条独立检索路径计。重排用 httpx 直接计数，向量 SDK 使用 httpx2，未被该 HTTP 计数器捕获。在隔离环境用替身核对每个主题调用一次。未核对云端账单。"
+  },
+  "results": [
+    {
+      "topic": "refund_review",
+      "doc_id": "POL-RISK-01",
+      "source": "09_approval_escalation_threshold_2026.md",
+      "effective_date": "2026-01-15",
+      "ms": 773,
+      "ranked_chunk_ids": [
+        21,
+        22
+      ],
+      "rerank_scores": [
+        0.5437,
+        0.1443
+      ],
+      "threshold": "200",
+      "same_evidence_and_fields": true
+    },
+    {
+      "topic": "return_review",
+      "doc_id": "POL-RISK-01",
+      "source": "09_approval_escalation_threshold_2026.md",
+      "effective_date": "2026-01-15",
+      "ms": 556,
+      "ranked_chunk_ids": [
+        21,
+        22
+      ],
+      "rerank_scores": [
+        0.5693,
+        0.141
+      ],
+      "threshold": "500",
+      "same_evidence_and_fields": true
+    },
+    {
+      "topic": "discount",
+      "doc_id": "POL-FIN-01",
+      "source": "05_bundle_discount_refund_2026.md",
+      "effective_date": "2026-01-01",
+      "ms": 590,
+      "ranked_chunk_ids": [
+        16
+      ],
+      "rerank_scores": [
+        0.6149
+      ],
+      "same_evidence_and_fields": true
+    },
+    {
+      "topic": "shipping",
+      "doc_id": "POL-SHIP-01",
+      "source": "08_shipping_fee_insurance_2026.md",
+      "effective_date": "2026-01-01",
+      "ms": 729,
+      "ranked_chunk_ids": [
+        20
+      ],
+      "rerank_scores": [
+        0.7191
+      ],
+      "same_evidence_and_fields": true
+    },
+    {
+      "topic": "intercept",
+      "doc_id": "POL-LOG-01",
+      "source": "13_in_transit_intercept.md",
+      "effective_date": "2026-01-01",
+      "ms": 722,
+      "ranked_chunk_ids": [
+        26
+      ],
+      "rerank_scores": [
+        0.8581
+      ],
+      "same_evidence_and_fields": true
+    },
+    {
+      "topic": "review_limits",
+      "doc_id": "POL-RISK-01",
+      "source": "09_approval_escalation_threshold_2026.md",
+      "effective_date": "2026-01-15",
+      "ms": 551,
+      "ranked_chunk_ids": [
+        21,
+        22
+      ],
+      "rerank_scores": [
+        0.5865,
+        0.1513
+      ],
+      "limits": {
+        "仅退款": "200",
+        "退货退款": "500"
+      },
+      "same_evidence_and_fields": true
+    },
+    {
+      "topic": "shipping_terms",
+      "doc_id": "POL-SHIP-01",
+      "source": "08_shipping_fee_insurance_2026.md",
+      "effective_date": "2026-01-01",
+      "ms": 602,
+      "ranked_chunk_ids": [
+        20
+      ],
+      "rerank_scores": [
+        0.6461
+      ],
+      "same_evidence_and_fields": true
+    },
+    {
+      "topic": "refund_only",
+      "doc_id": "POL-LOG-02",
+      "source": "14_unshipped_timeout_comp.md",
+      "effective_date": "2026-01-01",
+      "ms": 593,
+      "ranked_chunk_ids": [
+        27
+      ],
+      "rerank_scores": [
+        0.4556
+      ],
+      "same_evidence_and_fields": true
+    }
+  ],
+  "regression": {
+    "passed": 577,
+    "excluded_live": 2,
+    "ordinary_questions": {
+      "positive": 47,
+      "unchanged_first_hit_rank": 47,
+      "top1": 46,
+      "top5": 47,
+      "offline_refusals": 8,
+      "ood": 8,
+      "note": "正例复用历史向量名次和重排结果，重新计算 BM25 和 RRF。无关问题运行本地拒答逻辑。"
+    }
+  }
+}

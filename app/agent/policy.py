@@ -1,81 +1,118 @@
-"""组合咨询中的本地条款工具。模型只选主题，不能传正文、阈值或规则编号。"""
+"""组合咨询的只读条款工具。主题限制查什么，共用的 RAG 检索层负责找原文。"""
 
+import logging
 import re
-from datetime import date
 from decimal import Decimal
+from typing import NamedTuple
 
-from app.rag.hybrid import rank_bm25
-from app.rag.store import POLICY_DIR, parse_policy_file
+from httpx import HTTPError
+from openai import OpenAIError
+from qdrant_client.http.exceptions import ApiException
 
-# 每项由检索词、生效文档、可精确核对的段落锚点组成。金额只从原文提取。
+from app.rag import service
+from app.rag.store import POLICY_DIR, PolicyScope, active_policy_scope
+
+logger = logging.getLogger(__name__)
+
+
+class RuleSpec(NamedTuple):
+    query: str
+    doc_id: str
+    anchors: tuple[str, ...]  # 每个条件都必须在返回的证据中唯一命中。
+
+
+REFUND_AMOUNT = r"仅退款.*申请金额"
+RETURN_AMOUNT = r"退货退款.*申请金额"
+QUALITY_SHIPPING = r"商品质量问题.*运费"
+
+# 工具只接收主题，检索词中没有用户原话、订单、预期金额或费用承担方。
 SOURCES = {
-    "refund_review": ("仅退款申请金额超过 人工复核", "POL-RISK-01", r"仅退款.*申请金额超过"),
-    "return_review": ("退货退款申请金额超过 人工复核", "POL-RISK-01", r"退货退款申请金额.*超过"),
-    "discount": ("部分退货 不满足满减门槛 保留商品原价", "POL-FIN-01", r"CALC-BUNDLE-300-50"),
-    "shipping": ("商品质量问题 退货 运费商家承担", "POL-SHIP-01", r"商品质量问题.*运费.*商家"),
-    "intercept": ("已发货在途拦截 拒收", "POL-LOG-01", r"在途态.*拦截"),
-    "review_limits": (
-        "仅退款 退货退款 申请金额超过", "POL-RISK-01", r"(?:仅退款|退货退款).*申请金额.*超过"
+    "refund_review": RuleSpec("仅退款申请金额 人工复核门槛", "POL-RISK-01", (REFUND_AMOUNT,)),
+    "return_review": RuleSpec("退货退款申请金额 人工复核门槛", "POL-RISK-01", (RETURN_AMOUNT,)),
+    "discount": RuleSpec("部分退货 满减门槛 退款金额", "POL-FIN-01", (r"CALC-BUNDLE-",)),
+    "shipping": RuleSpec("商品质量问题退货 运费谁承担", "POL-SHIP-01", (QUALITY_SHIPPING,)),
+    "intercept": RuleSpec(
+        "普通百货和生鲜冷链 已发货在途拦截 拒收",
+        "POL-LOG-01",
+        (r"生鲜冷链.*在途态.*拦截", r"普通百货.*在途态.*拦截"),
     ),
-    "shipping_terms": (
-        "商品质量问题 个人原因退货 赠送运费险订单 无运费险包邮订单 PLUS 会员",
+    "review_limits": RuleSpec(
+        "仅退款和退货退款 申请金额 人工复核", "POL-RISK-01", (REFUND_AMOUNT, RETURN_AMOUNT)
+    ),
+    "shipping_terms": RuleSpec(
+        "商品质量问题 个人原因退货 运费险 包邮订单 PLUS 会员",
         "POL-SHIP-01",
-        r"商品质量问题.*运费.*商家|个人原因退货|赠送运费险订单|无运费险包邮订单|PLUS 会员",
+        (QUALITY_SHIPPING, r"个人原因退货", r"赠送运费险订单", r"无运费险包邮订单", r"PLUS 会员"),
     ),
-    "refund_only": ("已付款未出库 仅退款", "POL-LOG-02", r"PAID.*仅退款"),
+    "refund_only": RuleSpec("已付款未出库 仅退款", "POL-LOG-02", (r"PAID.*仅退款",)),
 }
 
 
-def retrieve(topic: str) -> dict | None:
-    """受限主题查表，不用聊天模型生成条款，不把用户问题或订单交给检索服务。"""
-    query, doc, anchor = SOURCES[topic]
-    rows = []
-    active_sources = set()
-    for path in sorted(POLICY_DIR.glob("*.md")):
-        meta, body = parse_policy_file(path)
-        if meta.get("status") != "ACTIVE" or meta.get("doc_id") != doc:
-            continue
-        try:
-            effective = date.fromisoformat(meta["effective_date"])
-        except (KeyError, ValueError):
+def _verified_lines(scope: PolicyScope, hits: list[dict], anchors: tuple[str, ...]) -> list[str] | None:
+    """只从检索命中里取证。用完整版本查重，防止另一条冲突条款刚好没进前五。"""
+    if not hits or any(not scope.matches(hit) for hit in hits):
+        return None
+    lines = [
+        line.strip() for hit in hits for line in hit["text"].splitlines() if not line.startswith("#")
+    ]
+    selected = []
+    for anchor in anchors:
+        found = [line for line in lines if re.search(anchor, line)]
+        if len(found) != 1 or sum(len(re.findall(anchor, chunk)) for chunk in scope.chunks) != 1:
             return None
-        if effective > date.today():
-            continue
-        active_sources.add(path.name)
-        for line in body.splitlines():
-            if line.strip() and not line.startswith("#"):
-                rows.append({"text": line.strip(), "source": path.name, "date": effective.isoformat()})
-    if len(active_sources) != 1:
+        selected.append(found[0])
+    if len(set(selected)) != len(anchors):
         return None
-    hits = [r for r in rank_bm25(rows, query, limit=len(rows)) if re.search(anchor, r["text"])]
-    # 拦截规范分普通商品与冷链两条。不能只引其中一句就承诺拦截成功。
-    expected = {"intercept": 2, "review_limits": 2, "shipping_terms": 5}.get(topic, 1)
-    if len(hits) != expected or len({r["source"] for r in hits}) != 1:
+    return selected
+
+
+def _threshold(line: str) -> str | None:
+    """仅接受原文明确写出的单个正数门槛，保留小数精度和‘超过’的方向。"""
+    text = line.replace("**", "")
+    match = re.search(r"申请金额\s*超过\s*([0-9]+(?:\.[0-9]{1,2})?)\s*元", text)
+    if not match or Decimal(match[1]) <= 0 or len(re.findall(r"\d+\s*元", text)) != 1:
         return None
-    if topic == "shipping_terms":
-        # 保持条款原始顺序，避免把个人退货的子项排在标题前面。
-        order = {row["text"]: i for i, row in enumerate(rows)}
-        hits.sort(key=lambda hit: order[hit["text"]])
-    source = hits[0]
-    evidence = "\n".join(h["text"] for h in hits)
-    result = {
+    return match[1]
+
+
+def retrieve(topic: str) -> dict | None:
+    spec = SOURCES.get(topic)
+    if spec is None:
+        return None
+    try:
+        scope = active_policy_scope(spec.doc_id, POLICY_DIR)
+        if not scope or not scope.chunks:
+            return None
+        result = service.search_rag_v3(service.POLICY_COLLECTION, spec.query, scope=scope)
+    except (OSError, ValueError, HTTPError, OpenAIError, ApiException) as exc:
+        logger.warning("条款检索不可用 (%s)", type(exc).__name__)
+        return None
+
+    lines = _verified_lines(scope, result["hits"], spec.anchors)
+    if not lines:
+        return None
+    rule = {
         "topic": topic,
-        "doc_id": doc,
-        "evidence": evidence,
-        "source": source["source"],
-        "date": source["date"],
+        "doc_id": scope.doc_id,
+        "evidence": "\n".join(lines),
+        "source": scope.source_file,
+        "date": scope.effective_date,
+        # source 留给原文文件名，检索方式单独记录，不进入发给模型的工具消息。
+        "retrieval_source": result.get("source", "live"),
+        "rerank_degraded": not result.get("offline")
+        and any(hit.get("rerank_degraded") for hit in result["hits"]),
     }
     if topic == "review_limits":
-        limits = re.findall(r"(仅退款|退货退款).*?申请金额.*?超过\s*(\d+(?:\.\d+)?)\s*元", evidence)
-        if {kind for kind, _ in limits} != {"仅退款", "退货退款"} or len(limits) != 2:
+        limits = [_threshold(line) for line in lines]
+        if None in limits:
             return None
-        result["limits"] = dict(limits)
-    if topic.endswith("_review"):
-        match = re.findall(r"超过\s*(\d+(?:\.\d+)?)\s*元", evidence)
-        if len(match) != 1 or Decimal(match[0]) <= 0:
+        rule["limits"] = dict(zip(("仅退款", "退货退款"), limits))
+    elif topic.endswith("_review"):
+        amount = _threshold(lines[0])
+        if amount is None:
             return None
-        result["threshold"] = match[0]
-    return result
+        rule["threshold"] = amount
+    return rule
 
 
 def describe(rule: dict, quotes: list[dict]) -> str:

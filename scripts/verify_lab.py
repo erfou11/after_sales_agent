@@ -18,6 +18,7 @@ def main():
 def run():
     original = [
         "tests/test_bm25.py",
+        "tests/test_policy_retrieval.py",
         "tests/test_rag_ablation.py",
         "tests/test_eval_metrics.py",
         "tests/test_gateway_integration.py",

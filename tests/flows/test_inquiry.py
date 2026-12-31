@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 from sqlmodel import Session
 
-from app.agent import policy
+from app.agent import loop, policy
 from app.agent.planner import DETAIL, DONE, POLICY, QUOTE, SHIPMENT
 from app.db import engine
 from app.models import OrderStatus
@@ -38,8 +38,26 @@ def test_audit_trace_can_prove_which_rule_was_applied(flow):
     assert tools == [DETAIL, QUOTE, POLICY]
     trace = read_trace(result["request_id"])
     rule = trace["calls"][-1]["result"]
+    assert trace["retrieval"]["source"] == result["policy"]["source"] == "lexical"
+    assert not trace["retrieval"]["degraded"]
+    assert "retrieval_source" not in rule and "rerank_degraded" not in rule
     assert rule["doc_id"] == "POL-RISK-01" and "RISK-INT-200" in rule["evidence"]
     assert rule["doc_id"] in trace["answer"] and rule["doc_id"] in result["policy"]["citations"]
+
+
+def test_scoped_retrieval_fallback_is_visible_in_the_request_trace(flow):
+    def fallback(collection, query, *, scope):
+        return {"hits": [
+            {**scope.metadata(), "text": chunk, "rerank_degraded": True}
+            for chunk in scope.chunks
+        ]}
+
+    with patch.object(policy.service, "search_rag_v3", side_effect=fallback):
+        result, tools = ask(flow, "ORD-1001 试算袜子，查仅退款的人工门槛。")
+    assert tools == [DETAIL, QUOTE, POLICY]
+    trace = read_trace(result["request_id"])["retrieval"]
+    assert trace["source"] == "live" and trace["degraded"]
+    assert result["policy"]["clauses"][0]["threshold"] == "200"
 
 
 @pytest.mark.parametrize(
@@ -333,6 +351,22 @@ def test_rule_needed_as_input_missing_stops_before_private_reads(flow):
         result, tools = ask(flow, USE_RULE)
     assert tools == [POLICY] and result["agent"]["stop"] == "policy_unavailable"
     assert not result["quote"] and not result["policy"]
+
+
+def test_shared_retrieval_failure_stops_before_private_reads(flow):
+    with patch.object(policy.service, "search_rag_v3", side_effect=TimeoutError) as search:
+        result, tools = ask(flow, USE_RULE)
+    assert search.call_count == 1
+    assert search.call_args.args == ("policies_v1", policy.SOURCES["refund_review"].query)
+    assert tools == [POLICY] and result["agent"]["stop"] == "policy_unavailable"
+    assert not result["quote"] and not result["policy"] and not tickets()
+
+
+def test_policy_deadline_does_not_start_a_second_lookup(flow):
+    with patch.object(loop, "POLICY_TIMEOUT", 0):
+        result, tools = ask(flow, USE_RULE)
+    assert tools == [POLICY] and result["agent"]["stop"] == "policy_unavailable"
+    assert "超时" in result["answer"] and not result["quote"] and not tickets()
 
 
 def test_rule_needed_as_input_does_not_count_as_final_evidence(flow):

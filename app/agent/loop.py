@@ -26,6 +26,8 @@ from app.sales.trace import active_trace
 MAX_TOOLS = 4
 MAX_GRAPH_STEPS = 6
 TOOL_TIMEOUT = 2.0
+# 额外预留向量化、向量库查询与重排时间。查单、查物流、试算仍各限 2 秒。
+POLICY_TIMEOUT = 15.0
 MODEL_TIMEOUT = 20.0
 
 
@@ -364,7 +366,7 @@ def accept(task: Task, action: Action, data: dict) -> dict:
         if (
             data["topic"] != action.topic
             or not data["evidence"]
-            or data["doc_id"] != policy.SOURCES[action.topic][1]
+            or data["doc_id"] != policy.SOURCES[action.topic].doc_id
         ):
             raise ValueError("条款证据不匹配")
         if action.topic.endswith("_review") and not valid_money(data.get("threshold")):
@@ -458,8 +460,9 @@ async def observe_tool(state):
     change = {"consult": task, "steps": state["steps"] + 1, "tool_calls": [record]}
     start = perf_counter()
     try:
+        timeout = POLICY_TIMEOUT if action.name == POLICY else TOOL_TIMEOUT
         data = await asyncio.wait_for(
-            asyncio.to_thread(read, state["user_id"], action.name, args), TOOL_TIMEOUT
+            asyncio.to_thread(read, state["user_id"], action.name, args), timeout
         )
         observation = accept(task, action, data)
         record["result"] = dict(observation)
@@ -469,6 +472,12 @@ async def observe_tool(state):
         task.retry = None
     except TimeoutError:
         record["result"] = observation = {"error": "工具超时"}
+        if action.name == POLICY:
+            # wait_for 不能中止已在执行的同步请求，不能再发一轮相同的计费请求。
+            return {
+                **change,
+                **finish({**state, **change}, "policy_unavailable", "条款查询超时，请稍后再试。", "REFUSED"),
+            }
         if task.retried:
             task.blocked = "工具暂时不可用，无法确认结果。"
         else:

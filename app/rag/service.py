@@ -9,6 +9,7 @@ from app.config import settings
 from app.rag.exact import exact_clause
 from app.rag.hybrid import search_hybrid_v2
 from app.rag.reranker import rerank_chunks
+from app.rag.store import PolicyScope
 from app.sales.trace import record_usage
 
 logger = logging.getLogger(__name__)
@@ -26,6 +27,7 @@ POLICY_SYSTEM_PROMPT = (
 )
 
 REFUSAL_MSG = "抱歉，当前售后规则库未查到相关规定，建议转接人工客服核实。"
+POLICY_COLLECTION = "policies_v1"
 
 
 def rewrite_query(query: str, history: list[dict] | None = None, timeout: float = 1.5) -> str:
@@ -80,20 +82,26 @@ def search_rag_v3(
     history: list[dict] | None = None,
     recall_top_n: int = 15,
     final_top_n: int = 5,
+    *,
+    scope: PolicyScope | None = None,
 ) -> dict:
-    """串联 V3 三级检索流水线。"""
-    # 1. 调用 rewrite_query 得到改写后的检索词
-    # 2. 用改写后的检索词调 search_hybrid_v2 粗排召回 recall_top_n 条候选
-    # 3. 用改写后的检索词调 rerank_chunks 精排重排保留 final_top_n 条
-    # 4. 返回 {"original_query": ..., "rewritten_query": ..., "hits": ...}
-    rewritten = rewrite_query(query, history)
-    if settings.sales_offline:
+    """只返回候选证据。普通问答可改写追问，工具按指定版本检索固定主题。"""
+    rewritten = query if scope is not None else rewrite_query(query, history)
+    # 隔离实验会单独开启分诊模型，条款工具仍须离线，不能额外请求向量和重排服务。
+    if settings.sales_offline or (scope is not None and settings.sales_lab_tests):
         from app.sales.offline import search
 
-        return search(rewritten, recall_top_n, final_top_n)
-    ruf_sort = search_hybrid_v2(collection_name, rewritten, top_n=recall_top_n, recall_k=recall_top_n)
-    auc_sort = rerank_chunks(rewritten, ruf_sort, top_n=final_top_n)
-    return {"original_query": query, "rewritten_query": rewritten, "hits": auc_sort}
+        return search(rewritten, recall_top_n, final_top_n, scope=scope)
+    candidates = search_hybrid_v2(
+        collection_name, rewritten, top_n=recall_top_n, recall_k=recall_top_n, scope=scope
+    )
+    if scope is not None and any(not scope.matches(hit) for hit in candidates):
+        # 元数据相同也可能有旧的正文。不要把冲突内容交给重排服务。
+        logger.warning("条款索引与生效原文不一致，停止检索 (%s)", scope.doc_id)
+        candidates = []
+    count = min(final_top_n, len(candidates))
+    hits = rerank_chunks(rewritten, candidates, top_n=count) if count > 0 else []
+    return {"original_query": query, "rewritten_query": rewritten, "hits": hits}
 
 
 def policy_request(query: str, hits: list[dict], *, history=None) -> tuple[list[dict], bool]:
@@ -119,7 +127,7 @@ def policy_request(query: str, hits: list[dict], *, history=None) -> tuple[list[
 def answer_policy_query(
     query: str,
     history: list[dict] | None = None,
-    collection_name: str = "policies_v1",
+    collection_name: str = POLICY_COLLECTION,
     min_score: float = 0.25,
 ) -> dict:
     """低分时禁止模型生成。若能直接定位受支持的条款字段，仅按原文回答。"""
